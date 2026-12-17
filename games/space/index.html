@@ -14,6 +14,9 @@ html.motel-embedded,.motel-embedded body{height:100%;min-height:0;overflow:hidde
 .motel-embedded .ms-scene{width:min(100%,calc(75cqh - 55.5px));margin-inline:auto}
 .motel-embedded .ms-bar{border:0;border-radius:0;background:#000;justify-content:center}
 .motel-embedded .ms-finish .ms-ending-film{object-fit:contain}
+.ms-fin-card .ms-ending-points{white-space:normal;font-size:clamp(16px,4.8cqw,22px)}
+.ms-ending-wallet-hint{display:block;margin-top:4px;font-size:.8em;font-weight:500;color:#e0dbd5}
+.ms-ending-wallet-hint[hidden]{display:none}
 @media(max-height:430px){
   .motel-embedded .ms-modal-card:not(.ms-box-reveal){padding-block:10px;gap:7px}
   .motel-embedded .ms-kp-grid{gap:4px}
@@ -27,7 +30,7 @@ html.motel-embedded,.motel-embedded body{height:100%;min-height:0;overflow:hidde
 <div id="host" class="ms-host"></div>
 </main>
 <script type="module">
-import { mountMotelV27 } from './game.js?v=ending-actions';
+import { mountMotelV27 } from './game.js?v=coins';
 mountMotelV27();
 </script>
 </body></html>
