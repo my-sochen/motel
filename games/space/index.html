@@ -4,13 +4,30 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>חדר המדרגות</title>
 <link rel="stylesheet" href="style.css"><link rel="preload" href="./lead-continuous.webp" as="image">
-<style>body{min-height:100svh;display:flex;flex-direction:column}.motel-review{margin-block:auto}</style>
+<script>if(window.parent!==window)document.documentElement.classList.add('motel-embedded');</script>
+<style>
+body{min-height:100svh;display:flex;flex-direction:column}.motel-review{margin-block:auto}
+html.motel-embedded,.motel-embedded body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background:#000}
+.motel-embedded .motel-review{width:100%;height:100%;margin:0;background:#000}
+.motel-embedded :is(.ms-pagehead,.ms-banner){display:none}
+.motel-embedded .ms-stage{height:100dvh;border:0;border-radius:0;touch-action:none}
+.motel-embedded .ms-scene{width:min(100%,calc(75cqh - 55.5px));margin-inline:auto}
+.motel-embedded .ms-bar{border:0;border-radius:0;background:#000;justify-content:center}
+.motel-embedded .ms-finish .ms-ending-film{object-fit:contain}
+@media(max-height:430px){
+  .motel-embedded .ms-modal-card:not(.ms-box-reveal){padding-block:10px;gap:7px}
+  .motel-embedded .ms-kp-grid{gap:4px}
+  .motel-embedded .ms-kp-key{height:32px}
+  .motel-embedded .ms-ending-coinstack{width:min(40dvh,182px)}
+  .motel-embedded .ms-restart{top:6px}
+}
+</style>
 </head>
 <body><main class="motel-review"><div class="ms-pagehead"><h1>חדר המדרגות</h1></div>
 <div id="host" class="ms-host"></div>
 </main>
 <script type="module">
-import { mountMotelV27 } from './game.js';
+import { mountMotelV27 } from './game.js?v=ending-actions';
 mountMotelV27();
 </script>
 </body></html>

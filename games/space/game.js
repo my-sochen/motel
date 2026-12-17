@@ -236,7 +236,7 @@ function startStairsGame(host, rainUri) {
         renderBar();
     }
 
-    let endingFrame = 0, endingWatchdog = 0;
+    let endingFrame = 0, endingWatchdog = 0, endingGeneration = 0;
     const film = finish.querySelector('.ms-ending-film');
     const fin = finish.querySelector('.ms-fin-card');
     const pointsLine = fin.querySelector('.ms-ending-points');
@@ -294,6 +294,19 @@ function startStairsGame(host, rainUri) {
         if (!film.ended) film.pause();
         fin.setAttribute('aria-hidden', 'false');
         root.classList.add('ms-ending-reveal');
+        if (embedded) {
+            const generation = ++endingGeneration;
+            // Flush the reveal styles so the fade and final-card transitions exist.
+            const artwork = fin.querySelector('.ms-fin-coin');
+            getComputedStyle(fin.querySelector('.ms-ending-coinstack')).opacity;
+            const transitions = finish.getAnimations({subtree: true}).filter(animation =>
+                Number.isFinite(animation.effect?.getComputedTiming().endTime));
+            Promise.allSettled([...transitions.map(animation => animation.finished), artwork.decode()]).then(() => {
+                if (state.done && generation === endingGeneration) {
+                    window.parent.postMessage({type: 'motel-space-ending-shown'}, location.origin);
+                }
+            });
+        }
         if (revealSoundArmed) revealSoundTimer = setTimeout(playRevealSound, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 330);
     }
     function openFinish() {
@@ -540,6 +553,8 @@ function startStairsGame(host, rainUri) {
     }
 
     function reset() {
+        ++endingGeneration;
+        if (state.done && embedded) window.parent.postMessage({type: 'motel-space-ending-reset'}, location.origin);
         pointsLine.textContent='';
         clearTimeout(revealSoundTimer);
         revealSoundArmed = false;
