@@ -242,9 +242,24 @@ function startStairsGame(host, rainUri) {
     const rewardLine = fin.querySelector('.ms-ending-reward');
     const walletHint = fin.querySelector('.ms-ending-wallet-hint');
     const embedded = window.parent !== window;
+    const savedEnding = 'motel-space.ending.v1';
+    function setStandaloneEnding(done) {
+        if (embedded) return;
+        try {
+            if (done) sessionStorage.setItem(savedEnding, String(Date.now() + 7200000));
+            else sessionStorage.removeItem(savedEnding);
+        } catch { /* Storage is optional. */ }
+    }
+    function readStandaloneEnding() {
+        if (embedded) return false;
+        try { return Number(sessionStorage.getItem(savedEnding)) > Date.now(); }
+        catch { return false; }
+    }
     function receiveMotelResult(event) {
-        if (!embedded || event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'motel-space-result' || !state.done) return;
-        const {status} = event.data;
+        if (!embedded || event.origin !== location.origin || event.source !== window.parent) return;
+        const {status, type} = event.data || {};
+        if (type === 'motel-space-restore-ending' && !state.done && ['awarded','replayed'].includes(status)) openFinish(true);
+        else if (type !== 'motel-space-result' || !state.done) return;
         walletHint.hidden = status !== 'awarded';
         if (status === 'awarded') rewardLine.textContent = '20 מטבעות נוספו לארנק האישי';
         else if (status === 'replayed') rewardLine.textContent = 'כבר קיבלת את המטבעות על הפרק הזה.';
@@ -311,15 +326,17 @@ function startStairsGame(host, rainUri) {
         }
         if (revealSoundArmed) revealSoundTimer = setTimeout(playRevealSound, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 330);
     }
-    function openFinish() {
+    function openFinish(restored = false) {
         if (state.done) return;
         state.done = true;
         rewardLine.textContent = embedded ? 'שומרים את ההתקדמות…' : '';
-        if (embedded) window.parent.postMessage({type: 'motel-space-complete'}, location.origin);
+        if (embedded && !restored) window.parent.postMessage({type: 'motel-space-complete'}, location.origin);
+        if (!restored) setStandaloneEnding(true);
         root.classList.add('ms-ending-active');
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('ms-ending-no-motion');
         if (rain) rain.pause();
         if (ambient) ambient.pause();
+        if (restored) {root.classList.add('ms-ending-no-motion');revealEndingCard();return;}
         armRevealSound();
         film.currentTime = 0;
         film.onended = revealEndingCard;
@@ -555,6 +572,7 @@ function startStairsGame(host, rainUri) {
     }
 
     function reset() {
+        setStandaloneEnding(false);
         ++endingGeneration;
         if (state.done && embedded) window.parent.postMessage({type: 'motel-space-ending-reset'}, location.origin);
         rewardLine.textContent='';
@@ -722,6 +740,7 @@ function startStairsGame(host, rainUri) {
     // init
     renderBar();
     showCursor(root.querySelector('.ms-a-down'));
+    if (readStandaloneEnding()) openFinish(true);
 
     return {
         destroy() {

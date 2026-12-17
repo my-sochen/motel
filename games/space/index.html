@@ -1,41 +1,29 @@
 <!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>חדר המדרגות</title>
 <link rel="stylesheet" href="style.css"><link rel="preload" href="./lead-continuous.webp" as="image">
 <script>if(window.parent!==window)document.documentElement.classList.add('motel-embedded');</script>
 <style>
-body{min-height:100svh;display:flex;flex-direction:column}.motel-review{margin-block:auto}
-html.motel-embedded,.motel-embedded body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;background:#000}
-.motel-embedded .motel-review{width:100%;height:100%;margin:0;background:#000}
-.motel-embedded :is(.ms-pagehead,.ms-banner){display:none}
-.motel-embedded .ms-stage{height:100dvh;border:0;border-radius:0;touch-action:none}
-.motel-embedded .ms-scene{width:min(100%,calc(75cqh - 55.5px));margin-inline:auto}
-.motel-embedded .ms-bar{border:0;border-radius:0;background:#000;justify-content:center}
-.motel-embedded .ms-finish .ms-ending-film{object-fit:contain}
+/* The host fits this entire frame without changing the original game geometry. */
+html.motel-embedded,.motel-embedded body{height:100%;overflow:hidden;overscroll-behavior:none}
 .ms-fin-card .ms-ending-points{white-space:normal;font-size:clamp(16px,4.8cqw,22px)}
 .ms-ending-wallet-hint{display:block;margin-top:4px;font-size:.8em;font-weight:500;color:#e0dbd5}
 .ms-ending-wallet-hint[hidden]{display:none}
-@media(max-height:430px){
-  .motel-embedded .ms-modal-card:not(.ms-box-reveal){padding-block:10px;gap:7px}
-  .motel-embedded .ms-kp-grid{gap:4px}
-  .motel-embedded .ms-kp-key{height:32px}
-  .motel-embedded .ms-ending-coinstack{width:min(40dvh,182px)}
-  .motel-embedded .ms-restart{top:6px}
-}
 </style>
 </head>
 <body><main class="motel-review"><div class="ms-pagehead"><h1>חדר המדרגות</h1></div>
 <div id="host" class="ms-host"></div>
 </main>
 <script type="module">
-const notifyMotel = type => { if (parent !== window) parent.postMessage({type}, location.origin); };
+const notifyMotel = (type, details) => { if (parent !== window) parent.postMessage({type, ...details}, location.origin); };
 try {
-  const {mountMotelV27} = await import('./game.js?v=coins');
+  const {mountMotelV27} = await import('./game.js?v=v71-layout');
   mountMotelV27();
+  const page = document.querySelector('.motel-review');
   await Promise.all(Array.from(document.querySelectorAll('.ms-scene.ms-on img'), image => image.decode()));
-  notifyMotel('motel-space-ready');
+  notifyMotel('motel-space-ready', {height:page.offsetHeight});
+  if (parent !== window) new ResizeObserver(() => notifyMotel('motel-space-size', {height:page.offsetHeight})).observe(page);
 } catch (error) {
   notifyMotel('motel-space-load-error');
   console.error('Space chapter could not start', error);
