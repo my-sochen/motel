@@ -265,18 +265,23 @@ function startStairsGame(host, rainUri, integration) {
         try { return Number(sessionStorage.getItem(savedEnding)) > Date.now(); }
         catch { return false; }
     }
-    function receiveResult(type, status) {
-        if (type === 'motel-space-restore-ending' && !state.done && ['awarded','replayed'].includes(status)) openFinish(true);
+    function receiveResult(type, status, amount) {
+        if (type === 'motel-space-restore-ending' && !state.done && ['awarded','completed','replayed','replayed-no-reward'].includes(status)) openFinish(true);
         else if (type !== 'motel-space-result' || !state.done) return;
         walletHint.hidden = status !== 'awarded';
-        if (status === 'awarded') rewardLine.textContent = '20 מטבעות נוספו לארנק האישי';
+        if (status === 'awarded') {
+            const coins = Number.isSafeInteger(amount) && amount > 0 ? amount : 20;
+            rewardLine.textContent = coins === 1 ? 'מטבע אחד נוסף לארנק האישי' : `${coins.toLocaleString('he-IL')} מטבעות נוספו לארנק האישי`;
+        }
+        else if (status === 'completed') rewardLine.textContent = '';
+        else if (status === 'replayed-no-reward') rewardLine.textContent = 'כבר סיימת את הפרק הזה.';
         else if (status === 'replayed') rewardLine.textContent = 'כבר קיבלת את המטבעות על הפרק הזה.';
         else if (status === 'retry') rewardLine.textContent = 'לא הצלחנו לשמור. אפשר לנסות שוב מהמסך של הפרק.';
     }
     function receiveMotelResult(event) {
         if (!framed || integration || event.origin !== location.origin || event.source !== window.parent) return;
-        const {status, type} = event.data || {};
-        receiveResult(type, status);
+        const {status, type, amount} = event.data || {};
+        receiveResult(type, status, amount);
     }
     if (framed && !integration) window.addEventListener('message', receiveMotelResult);
 
@@ -758,8 +763,8 @@ function startStairsGame(host, rainUri, integration) {
     return {
         syncGeometry: () => { if (cursorTarget?.isConnected) showCursor(cursorTarget); },
         startAmbient: () => startAmbient(),
-        restoreEnding: (status) => receiveResult('motel-space-restore-ending', status),
-        result: (status) => receiveResult('motel-space-result', status),
+        restoreEnding: (status, amount) => receiveResult('motel-space-restore-ending', status, amount),
+        result: (status, amount) => receiveResult('motel-space-result', status, amount),
         destroy() {
             ++endingGeneration;
             clearTimeout(revealSoundTimer); cancelAnimationFrame(endingFrame); clearTimeout(endingWatchdog);
