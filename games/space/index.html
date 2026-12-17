@@ -30,7 +30,15 @@ html.motel-embedded,.motel-embedded body{height:100%;min-height:0;overflow:hidde
 <div id="host" class="ms-host"></div>
 </main>
 <script type="module">
-import { mountMotelV27 } from './game.js?v=coins';
-mountMotelV27();
+const notifyMotel = type => { if (parent !== window) parent.postMessage({type}, location.origin); };
+try {
+  const {mountMotelV27} = await import('./game.js?v=coins');
+  mountMotelV27();
+  await Promise.all(Array.from(document.querySelectorAll('.ms-scene.ms-on img'), image => image.decode()));
+  notifyMotel('motel-space-ready');
+} catch (error) {
+  notifyMotel('motel-space-load-error');
+  console.error('Space chapter could not start', error);
+}
 </script>
 </body></html>
