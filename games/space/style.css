@@ -70,7 +70,7 @@ html,body{margin:0;background:#0a0a0a;}
 .ms-close:hover { color: #fff; }
 
 .ms-dials { display: flex; gap: 16px; }
-.ms-dial { width: 74px; height: 74px; font-size: 34px; background: #000; color: #fff; border: 1.5px solid #888; border-radius: 8px; cursor: pointer; }
+.ms-dial { width: 60px; height: 60px; font-size: 28px; background: #000; color: #fff; border: 1.5px solid #888; border-radius: 8px; cursor: pointer; }
 .ms-dial { display: grid; place-items: center; position: relative; overflow: hidden; }
 .ms-dial-glyph { grid-area: 1 / 1; display: block; line-height: 1; pointer-events: none; }
 .ms-gear-flight { position: absolute; z-index: 41; width: 30px; height: 30px; display: grid; place-items: center; pointer-events: none; }
@@ -113,7 +113,6 @@ html,body{margin:0;background:#0a0a0a;}
   .ms-scene { width: min(100%, calc(75cqh - 55.5px)); margin-inline: auto; }
   .ms-window { width: 76px; height: 82px; }
   .ms-ol-text { font-size: 14px; }
-  .ms-dial { width: 60px; height: 60px; font-size: 28px; }
   .ms-restart { top: 36px; }
 }
 
