@@ -958,6 +958,7 @@ export function mountChapter(shadow, integration) {
         .ms-host,.ms-root{height:100%;max-width:none}
         .ms-stage{height:100%;border:0;border-radius:0}
         .ms-bar{height:var(--chapter-inventory-height,max(74px,calc(env(safe-area-inset-bottom) + 62px)));padding-bottom:max(6px,env(safe-area-inset-bottom));border:0;border-radius:0;border-top:1px solid #66554f;background:#090707ed}.ms-modal:has(.ms-keypad){bottom:var(--chapter-inventory-height,max(74px,calc(env(safe-area-inset-bottom) + 62px)))}
+        @media(min-width:760px) and (min-height:490px){.ms-root .ms-bar{left:50%;right:auto;width:100vw;transform:translateX(-50%);padding-inline:max(10px,calc((100vw - (100dvh - var(--chapter-controls-height,48px) - 74px) * .75) / 2 + 10px));} }
         @media(min-width:760px) and (min-height:490px){.ms-finish .ms-ending-film{object-fit:contain}.ms-scene .ms-item{z-index:3}}
         .ms-fin-card .ms-ending-points{white-space:normal;font-size:clamp(16px,4.8cqw,22px)}
         .ms-ending-wallet-hint{display:block;margin-top:4px;font-size:.8em;font-weight:500;color:#e0dbd5}
