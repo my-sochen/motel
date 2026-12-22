@@ -1,0 +1,20 @@
+Water clue: gurgle_water_in_pipe.flac by Zabuhailo
+Original recording: https://freesound.org/people/Zabuhailo/sounds/194454/
+License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+The approved excerpt was edited for length, level, fades and low-rumble cleanup. The puzzle repeats the excerpt with gaps.
+
+Pipe puzzle flow recording: environment - storm drain winter thaw by chonkdonk (option 5).
+Source: https://freesound.org/people/chonkdonk/sounds/623308/
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Excerpted and level-adjusted. The valve-room clue uses its previous recording unchanged.
+
+Valve-wheel turn sound: squeaky valve.wav by FreqMan.
+Source: https://freesound.org/people/FreqMan/sounds/31380/
+License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+A short excerpt was selected, level-adjusted, trimmed and faded. It is separate from the water-count clue.
+
+Pipe-stage tap: Metallic File Select by Breviceps, CC0 1.0.
+https://freesound.org/people/Breviceps/sounds/540478/
+Trimmed and level-matched for the game.
+
+Flooded chamber: original scene generated for this game; both water levels composited from the same scene.
