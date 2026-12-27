@@ -9,6 +9,7 @@ const PLACES = {
   'ms:3': 'חדר גנרטור',
   'sc:interior': 'מבנה',
   'sc:forestShell': 'יער',
+  'sc:boardsShell': 'לוחות המסמרים',
   'v:forest': 'יער',
   'v:factory': 'כניסה למפעל',
   'v:factoryUse': 'כניסה למפעל',
@@ -16,7 +17,7 @@ const PLACES = {
   'v:side': 'שביל אחורי',
   'v:factoryFence': 'הגדר',
   'v:childFence': 'הגדר',
-  'v:pit': 'הבור',
+  'v:pit': 'בור',
   'v:stoneClearing': 'שביל הרוח',
   'v:childCar': 'מעבר לגדר',
   'v:adultCar': 'מעבר לגדר',
@@ -62,6 +63,18 @@ function collectRoots(node, roots, depth) {
   }
 }
 
+// A view counts as current only when it is actually on screen; the forest
+// chapter keeps its other views in the same tree, hidden.
+function onScreen(el) {
+  if (!el || typeof el.getBoundingClientRect !== 'function') return false;
+  const rect = el.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return false;
+  const style = getComputedStyle(el);
+  // Opacity is not part of this: the forest chapter fades its view in from 0,
+  // so a transparent view is still the view being opened.
+  return style.display !== 'none' && style.visibility !== 'hidden';
+}
+
 function currentPlace() {
   const roots = [document];
   collectRoots(document, roots, 0);
@@ -72,6 +85,14 @@ function currentPlace() {
     if (stair) return { key: 'ms:' + (stair.dataset.scene || ''), body: '' };
     const scene = findIn(root, '.scene.on');
     if (scene && scene.id) return { key: 'sc:' + scene.id, body: '' };
+    // The forest chapter (chapter 2) has no scene markers: it swaps whole
+    // views instead, so read which of its views is the one on screen.
+    const forest = findIn(root, '#forestFrame');
+    if (onScreen(forest)) return { key: 'sc:forestShell', body: '' };
+    const boards = findIn(root, '#boardsShell');
+    if (onScreen(boards)) return { key: 'sc:boardsShell', body: '' };
+    const pano = findIn(root, '#pv');
+    if (onScreen(pano)) return { key: 'sc:interior', body: '' };
   }
   return null;
 }
@@ -88,9 +109,9 @@ function flash(text) {
   label.setAttribute('role', 'status');
   label.setAttribute('aria-live', 'polite');
   label.textContent = text;
-  label.style.cssText = 'position:fixed;z-index:2147483000;inset-inline:0;top:9%;display:grid;place-items:center;pointer-events:none;color:#fff;font:700 clamp(19px,5vw,28px)/1.25 system-ui,sans-serif;letter-spacing:.01em;text-align:center;padding-inline:14px;text-shadow:0 0 4px #000,0 0 9px #000000d9,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000';
+  label.style.cssText = 'position:fixed;z-index:2147483000;inset-inline:0;top:9%;display:grid;place-items:center;pointer-events:none;color:#f4f4f4;font:500 clamp(13px,3.3vw,17px)/1.3 system-ui,sans-serif;letter-spacing:.02em;text-align:center;padding-inline:14px;text-shadow:0 0 3px #000,0 0 7px #000000a8,0 1px 1px #000';
   const halo = document.createElement('span');
-  halo.style.cssText = 'position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,360px);height:3em;border-radius:50%;background:radial-gradient(ellipse at center,#000000c4 0%,#00000096 42%,#00000000 74%);filter:blur(3px)';
+  halo.style.cssText = 'position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(64vw,210px);height:2.1em;border-radius:50%;background:radial-gradient(ellipse at center,#000000a8 0%,#00000070 45%,#00000000 76%);filter:blur(4px)';
   label.prepend(halo);
   host.append(label);
   shown = label;
