@@ -117,9 +117,9 @@ function flash(text) {
   label.setAttribute('role', 'status');
   label.setAttribute('aria-live', 'polite');
   label.textContent = text;
-  label.style.cssText = 'position:fixed;z-index:2147483000;inset-inline:0;top:9%;display:grid;place-items:center;pointer-events:none;color:#f4f4f4;font:500 clamp(13px,3.3vw,17px)/1.3 system-ui,sans-serif;letter-spacing:.02em;text-align:center;padding-inline:14px;text-shadow:0 0 3px #000,0 0 7px #000000a8,0 1px 1px #000';
+  label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:auto;top:31%;display:block;pointer-events:none;color:#f4f4f4;font:500 clamp(13px,3.3vw,17px)/1.3 system-ui,sans-serif;letter-spacing:.02em;text-align:left;padding-left:18px;max-width:80%;text-shadow:0 0 3px #000,0 0 7px #000000a8,0 1px 1px #000';
   const halo = document.createElement('span');
-  halo.style.cssText = 'position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(64vw,210px);height:2.1em;border-radius:50%;background:radial-gradient(ellipse at center,#000000a8 0%,#00000070 45%,#00000000 76%);filter:blur(4px)';
+  halo.style.cssText = 'position:absolute;z-index:-1;left:4px;top:50%;transform:translateY(-50%);width:min(62vw,215px);height:2.1em;border-radius:50%;background:radial-gradient(ellipse at center,#000000a8 0%,#00000070 45%,#00000000 76%);filter:blur(4px)';
   label.prepend(halo);
   host.append(label);
   shown = label;
@@ -128,10 +128,10 @@ function flash(text) {
     return;
   }
   const animation = label.animate([
-    { opacity: 0, transform: 'translateY(7px)', offset: 0 },
-    { opacity: 1, transform: 'translateY(0)', offset: .14, easing: 'ease-out' },
-    { opacity: 1, transform: 'translateY(0)', offset: .7 },
-    { opacity: 0, transform: 'translateY(0)', offset: 1 },
+    { opacity: 0, transform: 'translateX(-22px)', offset: 0 },
+    { opacity: 1, transform: 'translateX(0)', offset: .16, easing: 'cubic-bezier(.16,.84,.3,1)' },
+    { opacity: 1, transform: 'translateX(0)', offset: .7 },
+    { opacity: 0, transform: 'translateX(0)', offset: 1 },
   ], { duration: 2600, fill: 'both' });
   animation.finished.then(() => { if (shown === label) { label.remove(); shown = null; } }, () => { if (shown === label) { label.remove(); shown = null; } });
 }
