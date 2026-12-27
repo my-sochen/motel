@@ -118,21 +118,24 @@ try {
 // Roots in the item-name bubble's own palette: thin, uneven, twisting lines that
 // come out from behind the word and pull back into it. No symmetry, no arrowheads.
 const ROOT_PATHS = [
-  ['M104 29 C 84 24, 64 16, 40 12 C 28 10, 18 13, 6 8', 1.7],
-  ['M96 35 C 78 42, 62 47, 44 54 C 34 58, 24 57, 13 62', 1.4],
-  ['M112 32 C 92 33, 74 37, 56 31 C 42 27, 30 31, 18 26', 1.1],
-  ['M88 27 C 74 19, 62 14, 52 6 C 46 2, 40 3, 34 0', 0.95],
-  ['M120 36 C 104 44, 86 49, 68 56 C 60 59, 50 60, 42 64', 0.8],
-  ['M100 34 C 84 39, 68 43, 54 39 C 44 36, 34 41, 24 38', 0.7],
-  ['M132 30 C 120 26, 106 24, 92 26 C 82 27, 72 24, 62 27', 0.6],
-];
-
-function buildRoots() {
+  ['M56 28 C 44 22, 30 19, 16 12 C 10 9, 6 10, 2 6', 1.7],
+  ['M58 37 C 46 44, 34 49, 20 56 C 14 59, 10 58, 4 62', 1.45],
+  ['M84 26 C 80 18, 74 12, 66 6 C 62 3, 58 3, 53 0', 1.2],
+  ['M112 25 C 110 16, 106 10, 100 4 C 97 1, 94 2, 89 0', 1.0],
+  ['M140 26 C 144 17, 150 12, 158 6 C 162 3, 166 4, 171 0', 0.85],
+  ['M120 39 C 122 47, 126 52, 132 58 C 135 61, 139 60, 143 63', 1.3],
+  ['M150 38 C 156 46, 164 50, 172 56 C 176 59, 180 58, 187 62', 0.9],
+  ['M186 30 C 192 27, 196 29, 200 24', 1.05],
+  ['M188 35 C 194 39, 197 43, 200 48', 0.75],
+  ['M100 23 C 104 17, 109 15, 114 10', 0.6],
+  ['M131 39 C 129 45, 126 49, 121 53', 0.6],
+  ['M170 33 C 176 32, 181 34, 186 31', 0.55],
+];function buildRoots() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 200 64');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
-  svg.style.cssText = 'position:absolute;z-index:-1;left:0;top:50%;width:100%;height:2.8em;'
+  svg.style.cssText = 'position:absolute;z-index:-1;left:10px;top:50%;width:calc(100% - 20px);height:3em;'
     + 'transform:translateY(-50%);overflow:visible;pointer-events:none';
   const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   group.setAttribute('fill', 'none');
@@ -165,12 +168,12 @@ function flash(text) {
   label.dir = 'rtl';
   label.setAttribute('role', 'status');
   label.setAttribute('aria-live', 'polite');
-  label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:auto;top:9%;display:block;pointer-events:none;'
+  label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:auto;top:10%;display:block;pointer-events:none;'
     + 'color:#e9e0d9;font:700 clamp(15px,3.6vw,19px)/1.2 "Motel Inventory Label",system-ui,sans-serif;'
-    + 'letter-spacing:.02em;text-align:left;padding-left:90px;max-width:84%;'
+    + 'letter-spacing:.02em;text-align:left;padding-left:104px;max-width:calc(100% - 20px);'
     + 'text-shadow:0 0 3px #000,0 0 7px #000000a8,0 1px 1px #000';
   const halo = document.createElement('span');
-  halo.style.cssText = 'position:absolute;z-index:-1;left:62px;top:50%;transform:translateY(-50%);'
+  halo.style.cssText = 'position:absolute;z-index:-1;left:70px;top:50%;transform:translateY(-50%);'
     + 'width:min(58vw,200px);height:2.2em;border-radius:50%;'
     + 'background:radial-gradient(ellipse at center,#000000a8 0%,#00000070 45%,#00000000 76%);filter:blur(4px)';
   const roots = buildRoots();
