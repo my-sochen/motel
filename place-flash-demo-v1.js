@@ -115,10 +115,43 @@ try {
   }
 } catch { /* the fallback stack still reads fine */ }
 
-const BRANCHES = '<g fill="none" stroke="#ededed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
-  + '<path d="M1 13 C 11 13, 17 8, 27 6.5"/><path d="M1 13 C 12 13, 20 18, 30 20"/>'
-  + '<path d="M1 13 C 13 13, 21 13, 33 13"/><path d="M9 12 C 12 9, 14 7, 16 4.5"/>'
-  + '<path d="M12 13 C 15 16, 17 18, 19 21"/></g>';
+// Roots in the item-name bubble's own palette: thin, uneven, twisting lines that
+// come out from behind the word and pull back into it. No symmetry, no arrowheads.
+const ROOT_PATHS = [
+  ['M78 30 C 60 26, 48 18, 30 14 C 22 12, 16 14, 8 10', 1.7],
+  ['M76 34 C 62 40, 52 44, 38 52 C 30 56, 22 56, 14 59', 1.4],
+  ['M82 31 C 68 31, 58 35, 45 30 C 35 27, 28 30, 20 26', 1.1],
+  ['M74 28 C 66 20, 58 16, 52 8 C 48 4, 44 4, 40 1', 0.95],
+  ['M72 38 C 64 46, 56 48, 47 54 C 43 57, 38 58, 34 61', 0.8],
+  ['M84 33 C 72 37, 62 41, 53 38 C 47 36, 41 40, 34 38', 0.7],
+];
+
+function buildRoots() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 200 64');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;z-index:-1;left:0;top:50%;width:100%;height:2.8em;'
+    + 'transform:translateY(-50%);overflow:visible;pointer-events:none';
+  const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  group.setAttribute('fill', 'none');
+  group.setAttribute('stroke', '#cbb9ae');
+  group.setAttribute('stroke-linecap', 'round');
+  group.setAttribute('stroke-linejoin', 'round');
+  const paths = [];
+  for (const [d, width] of ROOT_PATHS) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('stroke-width', String(width));
+    path.setAttribute('pathLength', '1');
+    path.style.strokeDasharray = '1';
+    path.style.strokeDashoffset = '1';
+    group.append(path);
+    paths.push(path);
+  }
+  svg.append(group);
+  return { svg, paths };
+}
 
 let shown = null;
 function flash(text) {
@@ -132,20 +165,15 @@ function flash(text) {
   label.setAttribute('role', 'status');
   label.setAttribute('aria-live', 'polite');
   label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:auto;top:9%;display:block;pointer-events:none;'
-    + 'color:#f2f2f2;font:700 clamp(15px,3.6vw,19px)/1.2 "Motel Inventory Label",system-ui,sans-serif;'
+    + 'color:#e9e0d9;font:700 clamp(15px,3.6vw,19px)/1.2 "Motel Inventory Label",system-ui,sans-serif;'
     + 'letter-spacing:.02em;text-align:left;padding-left:90px;max-width:84%;'
     + 'text-shadow:0 0 3px #000,0 0 7px #000000a8,0 1px 1px #000';
   const halo = document.createElement('span');
   halo.style.cssText = 'position:absolute;z-index:-1;left:62px;top:50%;transform:translateY(-50%);'
     + 'width:min(58vw,200px);height:2.2em;border-radius:50%;'
     + 'background:radial-gradient(ellipse at center,#000000a8 0%,#00000070 45%,#00000000 76%);filter:blur(4px)';
-  const branches = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  branches.setAttribute('viewBox', '0 0 34 26');
-  branches.setAttribute('aria-hidden', 'true');
-  branches.style.cssText = 'position:absolute;z-index:-1;left:30px;top:50%;width:48px;height:32px;'
-    + 'transform:translateY(-50%);transform-origin:0% 50%;overflow:visible;opacity:0';
-  branches.innerHTML = BRANCHES;
-  label.append(halo, branches);
+  const roots = buildRoots();
+  label.append(halo, roots.svg);
   label.append(document.createTextNode(text));
   host.append(label);
   shown = label;
@@ -157,21 +185,20 @@ function flash(text) {
     { transform: 'translateX(0)', opacity: 1, offset: .72 },
     { transform: 'translateX(0)', opacity: 0, offset: 1 },
   ];
-  const branchGrowth = [
-    { transform: 'scaleX(.05)', opacity: 0, offset: 0 },
-    { transform: 'scaleX(1)', opacity: 1, offset: .18, easing: 'cubic-bezier(.16,.84,.3,1)' },
-    { transform: 'scaleX(1)', opacity: 1, offset: .72 },
-    { transform: 'scaleX(.05)', opacity: 0, offset: 1 },
+  const rootGrowth = [
+    { strokeDashoffset: 1, opacity: 0, offset: 0 },
+    { strokeDashoffset: 0, opacity: .9, offset: .3, easing: 'cubic-bezier(.3,.1,.4,1)' },
+    { strokeDashoffset: 0, opacity: .9, offset: .72 },
+    { strokeDashoffset: 1, opacity: 0, offset: 1 },
   ];
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    branches.style.opacity = '1';
-    branches.style.transform = 'translateY(-50%) scaleX(1)';
+    for (const path of roots.paths) path.style.strokeDashoffset = '0';
     setTimeout(() => { if (shown === label) { label.remove(); shown = null; } }, 2000);
     return;
   }
   const animation = label.animate(growth, timing);
-  branches.animate(branchGrowth, timing);
+  for (const path of roots.paths) path.animate(rootGrowth, timing);
   animation.finished.then(() => { if (shown === label) { label.remove(); shown = null; } }, () => { if (shown === label) { label.remove(); shown = null; } });
 }
 
