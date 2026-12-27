@@ -9,7 +9,6 @@ const PLACES = {
   'ms:3': 'חדר גנרטור',
   'sc:interior': 'מבנה',
   'sc:forestShell': 'יער',
-  'sc:boardsShell': 'לוחות המסמרים',
   'v:forest': 'יער',
   'v:factory': 'כניסה למפעל',
   'v:factoryUse': 'כניסה למפעל',
@@ -70,9 +69,10 @@ function onScreen(el) {
   const rect = el.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return false;
   const style = getComputedStyle(el);
-  // Opacity is not part of this: the forest chapter fades its view in from 0,
-  // so a transparent view is still the view being opened.
-  return style.display !== 'none' && style.visibility !== 'hidden';
+  // A view that is laid out but still transparent is not on screen yet: the
+  // forest chapter keeps its panorama at zero opacity behind the loading and
+  // title cards, so the name must wait until the art is actually showing.
+  return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0.05;
 }
 
 function currentPlace() {
@@ -95,6 +95,14 @@ function currentPlace() {
     if (onScreen(pano)) return { key: 'sc:interior', body: '' };
   }
   return null;
+}
+
+// While the demo is still fetching a chapter it shows its own card. Nothing
+// should flash over that card, so hold the label until the card is gone.
+function chapterLoading() {
+  const text = document.body && document.body.innerText;
+  if (!text) return false;
+  return /\u05d8\u05d5\u05e2\u05e0\u05d9\u05dd \u05d0\u05ea \u05d4\u05e4\u05e8\u05e7|\u05d4\u05d8\u05e2\u05d9\u05e0\u05d4 \u05e0\u05de\u05e9\u05db\u05ea|\u05dc\u05d0 \u05d4\u05e6\u05dc\u05d7\u05e0\u05d5 \u05dc\u05d8\u05e2\u05d5\u05df/.test(text);
 }
 
 let shown = null;
@@ -130,6 +138,7 @@ function flash(text) {
 
 let last = '';
 setInterval(() => {
+  if (chapterLoading()) return;
   const place = currentPlace();
   // A frame mid-transition matches no scene; keep the last place rather than
   // clearing it, or the label would vanish the instant it appeared.
