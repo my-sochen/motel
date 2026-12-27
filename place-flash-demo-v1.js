@@ -1,0 +1,120 @@
+// Place names flash for a moment on a scene change, in every chapter.
+// Reads the scene markers the chapters already expose and never touches gameplay:
+//   #view[data-scene]      the abandoned factory (chapter 3), with data-body for the child state
+//   .ms-scene.ms-on        the stairwell (chapter 1)
+//   .scene.on              the forest (chapter 2)
+const PLACES = {
+  'ms:1': 'קומה 1',
+  'ms:2': 'קומת כניסה',
+  'ms:3': 'חדר גנרטור',
+  'sc:interior': 'מבנה',
+  'sc:forestShell': 'יער',
+  'v:forest': 'יער',
+  'v:factory': 'כניסה למפעל',
+  'v:factoryUse': 'כניסה למפעל',
+  'v:childFactory': 'כניסה למפעל',
+  'v:side': 'שביל אחורי',
+  'v:factoryFence': 'הגדר',
+  'v:childFence': 'הגדר',
+  'v:pit': 'הבור',
+  'v:stoneClearing': 'שביל הרוח',
+  'v:childCar': 'מעבר לגדר',
+  'v:adultCar': 'מעבר לגדר',
+  'v:crashInterior': 'פנים הרכב',
+  'v:crashRearSeat': 'מושב אחורי',
+  'v:crashExterior': 'פריצה במפעל',
+  'v:waterworksAdult': 'מפעל המים',
+  'v:waterworksChild': 'מפעל המים',
+  'v:waterworksMachinery': 'חדר הצינורות',
+  'v:waterworksFloodPipeInside': 'חדר מוצף',
+  'v:waterworksFloodChamber': 'חדר מוצף',
+};
+// The child body renders in colour; where the place also exists in black and
+// white the colour visit gets נוסטלגי. The rear seat exists only for the child.
+const CHILD_ONLY = new Set(['v:crashRearSeat']);
+
+function placeLabel(key, body) {
+  const name = PLACES[key];
+  if (!name) return '';
+  return body === 'child' && !CHILD_ONLY.has(key) ? name + ' נוסטלגי' : name;
+}
+
+function findIn(root, selector) {
+  if (!root || typeof root.querySelector !== 'function') return null;
+  const direct = root.querySelector(selector);
+  if (direct) return direct;
+  for (const node of root.querySelectorAll('*')) {
+    if (node.shadowRoot) {
+      const found = findIn(node.shadowRoot, selector);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function collectRoots(node, roots, depth) {
+  if (!node || depth > 6 || typeof node.querySelectorAll !== 'function') return;
+  for (const el of node.querySelectorAll('*')) {
+    if (el.shadowRoot) { roots.push(el.shadowRoot); collectRoots(el.shadowRoot, roots, depth + 1); }
+    if (el.tagName === 'IFRAME') {
+      try { if (el.contentDocument) { roots.push(el.contentDocument); collectRoots(el.contentDocument, roots, depth + 1); } } catch { /* cross-origin */ }
+    }
+  }
+}
+
+function currentPlace() {
+  const roots = [document];
+  collectRoots(document, roots, 0);
+  for (const root of roots) {
+    const view = findIn(root, '#view[data-scene]');
+    if (view) return { key: 'v:' + (view.dataset.scene || ''), body: view.dataset.body || '' };
+    const stair = findIn(root, '.ms-scene.ms-on[data-scene]');
+    if (stair) return { key: 'ms:' + (stair.dataset.scene || ''), body: '' };
+    const scene = findIn(root, '.scene.on');
+    if (scene && scene.id) return { key: 'sc:' + scene.id, body: '' };
+  }
+  return null;
+}
+
+let shown = null;
+function flash(text) {
+  const host = document.body;
+  if (!host) return;
+  if (shown) { shown.remove(); shown = null; }
+  if (!text) return;
+  const label = document.createElement('div');
+  label.className = 'motel-place-flash';
+  label.dir = 'rtl';
+  label.setAttribute('role', 'status');
+  label.setAttribute('aria-live', 'polite');
+  label.textContent = text;
+  label.style.cssText = 'position:fixed;z-index:2147483000;inset-inline:0;top:9%;display:grid;place-items:center;pointer-events:none;color:#fff;font:700 clamp(19px,5vw,28px)/1.25 system-ui,sans-serif;letter-spacing:.01em;text-align:center;padding-inline:14px;text-shadow:0 0 4px #000,0 0 9px #000000d9,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000';
+  const halo = document.createElement('span');
+  halo.style.cssText = 'position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,360px);height:3em;border-radius:50%;background:radial-gradient(ellipse at center,#000000c4 0%,#00000096 42%,#00000000 74%);filter:blur(3px)';
+  label.prepend(halo);
+  host.append(label);
+  shown = label;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setTimeout(() => { if (shown === label) { label.remove(); shown = null; } }, 2000);
+    return;
+  }
+  const animation = label.animate([
+    { opacity: 0, transform: 'translateY(7px)', offset: 0 },
+    { opacity: 1, transform: 'translateY(0)', offset: .14, easing: 'ease-out' },
+    { opacity: 1, transform: 'translateY(0)', offset: .7 },
+    { opacity: 0, transform: 'translateY(0)', offset: 1 },
+  ], { duration: 2600, fill: 'both' });
+  animation.finished.then(() => { if (shown === label) { label.remove(); shown = null; } }, () => { if (shown === label) { label.remove(); shown = null; } });
+}
+
+let last = '';
+setInterval(() => {
+  const place = currentPlace();
+  // A frame mid-transition matches no scene; keep the last place rather than
+  // clearing it, or the label would vanish the instant it appeared.
+  if (!place) return;
+  const key = place.key + '|' + place.body;
+  if (key === last) return;
+  last = key;
+  flash(placeLabel(place.key, place.body));
+}, 120);
