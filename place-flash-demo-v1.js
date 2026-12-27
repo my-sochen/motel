@@ -105,6 +105,21 @@ function chapterLoading() {
   return /\u05d8\u05d5\u05e2\u05e0\u05d9\u05dd \u05d0\u05ea \u05d4\u05e4\u05e8\u05e7|\u05d4\u05d8\u05e2\u05d9\u05e0\u05d4 \u05e0\u05de\u05e9\u05db\u05ea|\u05dc\u05d0 \u05d4\u05e6\u05dc\u05d7\u05e0\u05d5 \u05dc\u05d8\u05e2\u05d5\u05df/.test(text);
 }
 
+// The label borrows the inventory item label's own typeface, the one the demo
+// already loads for item names, so it reads as part of the same language.
+try {
+  if (typeof FontFace === 'function' && document.fonts) {
+    const face = new FontFace('Motel Inventory Label', 'url("./motel-inventory-roots.ttf")');
+    document.fonts.add(face);
+    face.load().catch(() => {});
+  }
+} catch { /* the fallback stack still reads fine */ }
+
+const BRANCHES = '<g fill="none" stroke="#ededed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="M1 13 C 11 13, 17 8, 27 6.5"/><path d="M1 13 C 12 13, 20 18, 30 20"/>'
+  + '<path d="M1 13 C 13 13, 21 13, 33 13"/><path d="M9 12 C 12 9, 14 7, 16 4.5"/>'
+  + '<path d="M12 13 C 15 16, 17 18, 19 21"/></g>';
+
 let shown = null;
 function flash(text) {
   const host = document.body;
@@ -116,23 +131,47 @@ function flash(text) {
   label.dir = 'rtl';
   label.setAttribute('role', 'status');
   label.setAttribute('aria-live', 'polite');
-  label.textContent = text;
-  label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:auto;top:31%;display:block;pointer-events:none;color:#f4f4f4;font:500 clamp(13px,3.3vw,17px)/1.3 system-ui,sans-serif;letter-spacing:.02em;text-align:left;padding-left:18px;max-width:80%;text-shadow:0 0 3px #000,0 0 7px #000000a8,0 1px 1px #000';
+  label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:auto;top:9%;display:block;pointer-events:none;'
+    + 'color:#f2f2f2;font:700 clamp(15px,3.6vw,19px)/1.2 "Motel Inventory Label",system-ui,sans-serif;'
+    + 'letter-spacing:.02em;text-align:left;padding-left:90px;max-width:84%;'
+    + 'text-shadow:0 0 3px #000,0 0 7px #000000a8,0 1px 1px #000';
   const halo = document.createElement('span');
-  halo.style.cssText = 'position:absolute;z-index:-1;left:4px;top:50%;transform:translateY(-50%);width:min(62vw,215px);height:2.1em;border-radius:50%;background:radial-gradient(ellipse at center,#000000a8 0%,#00000070 45%,#00000000 76%);filter:blur(4px)';
-  label.prepend(halo);
+  halo.style.cssText = 'position:absolute;z-index:-1;left:62px;top:50%;transform:translateY(-50%);'
+    + 'width:min(58vw,200px);height:2.2em;border-radius:50%;'
+    + 'background:radial-gradient(ellipse at center,#000000a8 0%,#00000070 45%,#00000000 76%);filter:blur(4px)';
+  const branches = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  branches.setAttribute('viewBox', '0 0 34 26');
+  branches.setAttribute('aria-hidden', 'true');
+  branches.style.cssText = 'position:absolute;z-index:-1;left:30px;top:50%;width:48px;height:32px;'
+    + 'transform:translateY(-50%);transform-origin:0% 50%;overflow:visible;opacity:0';
+  branches.innerHTML = BRANCHES;
+  label.append(halo, branches);
+  label.append(document.createTextNode(text));
   host.append(label);
   shown = label;
+
+  const timing = { duration: 2600, fill: 'both' };
+  const growth = [
+    { transform: 'translateX(-8px)', opacity: 0, offset: 0 },
+    { transform: 'translateX(0)', opacity: 1, offset: .18, easing: 'cubic-bezier(.16,.84,.3,1)' },
+    { transform: 'translateX(0)', opacity: 1, offset: .72 },
+    { transform: 'translateX(0)', opacity: 0, offset: 1 },
+  ];
+  const branchGrowth = [
+    { transform: 'scaleX(.05)', opacity: 0, offset: 0 },
+    { transform: 'scaleX(1)', opacity: 1, offset: .18, easing: 'cubic-bezier(.16,.84,.3,1)' },
+    { transform: 'scaleX(1)', opacity: 1, offset: .72 },
+    { transform: 'scaleX(.05)', opacity: 0, offset: 1 },
+  ];
+
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    branches.style.opacity = '1';
+    branches.style.transform = 'translateY(-50%) scaleX(1)';
     setTimeout(() => { if (shown === label) { label.remove(); shown = null; } }, 2000);
     return;
   }
-  const animation = label.animate([
-    { opacity: 0, transform: 'translateX(-22px)', offset: 0 },
-    { opacity: 1, transform: 'translateX(0)', offset: .16, easing: 'cubic-bezier(.16,.84,.3,1)' },
-    { opacity: 1, transform: 'translateX(0)', offset: .7 },
-    { opacity: 0, transform: 'translateX(0)', offset: 1 },
-  ], { duration: 2600, fill: 'both' });
+  const animation = label.animate(growth, timing);
+  branches.animate(branchGrowth, timing);
   animation.finished.then(() => { if (shown === label) { label.remove(); shown = null; } }, () => { if (shown === label) { label.remove(); shown = null; } });
 }
 
