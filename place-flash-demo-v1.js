@@ -115,46 +115,21 @@ try {
   }
 } catch { /* the fallback stack still reads fine */ }
 
-// Roots in the item-name bubble's own palette: thin, uneven, twisting lines that
-// come out from behind the word and pull back into it. No symmetry, no arrowheads.
-const ROOT_PATHS = [
-  ['M56 28 C 44 22, 30 19, 16 12 C 10 9, 6 10, 2 6', 1.7],
-  ['M58 37 C 46 44, 34 49, 20 56 C 14 59, 10 58, 4 62', 1.45],
-  ['M84 26 C 80 18, 74 12, 66 6 C 62 3, 58 3, 53 0', 1.2],
-  ['M112 25 C 110 16, 106 10, 100 4 C 97 1, 94 2, 89 0', 1.0],
-  ['M140 26 C 144 17, 150 12, 158 6 C 162 3, 166 4, 171 0', 0.85],
-  ['M120 39 C 122 47, 126 52, 132 58 C 135 61, 139 60, 143 63', 1.3],
-  ['M150 38 C 156 46, 164 50, 172 56 C 176 59, 180 58, 187 62', 0.9],
-  ['M186 30 C 192 27, 196 29, 200 24', 1.05],
-  ['M188 35 C 194 39, 197 43, 200 48', 0.75],
-  ['M100 23 C 104 17, 109 15, 114 10', 0.6],
-  ['M131 39 C 129 45, 126 49, 121 53', 0.6],
-  ['M170 33 C 176 32, 181 34, 186 31', 0.55],
-];function buildRoots() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 200 64');
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.style.cssText = 'position:absolute;z-index:-1;left:10px;top:50%;width:calc(100% - 20px);height:3em;'
-    + 'transform:translateY(-50%);overflow:visible;pointer-events:none';
-  const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  group.setAttribute('fill', 'none');
-  group.setAttribute('stroke', '#cbb9ae');
-  group.setAttribute('stroke-linecap', 'round');
-  group.setAttribute('stroke-linejoin', 'round');
-  const paths = [];
-  for (const [d, width] of ROOT_PATHS) {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', d);
-    path.setAttribute('stroke-width', String(width));
-    path.setAttribute('pathLength', '1');
-    path.style.strokeDasharray = '1';
-    path.style.strokeDashoffset = '1';
-    group.append(path);
-    paths.push(path);
-  }
-  svg.append(group);
-  return { svg, paths };
+// Ink flourish behind the place name: a real brush artwork with the name
+// composed into it. The art is anchored to the left edge of the screen and the
+// name sits in the gap between its two strands, so the ink rises over the
+// letters without crossing them. One mask sweeps the whole piece right to left,
+// so the ink and the name arrive together, in reading order, and leave together.
+const INK = { src: './place-flash-ink.png', aspect: 514 / 1200, band: 0.384, left: 6, textLeft: 104, minWidth: 150, margin: 117 };
+
+function buildInk() {
+  const img = document.createElement('img');
+  img.src = INK.src;
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  img.style.cssText = 'position:absolute;z-index:1;left:0;top:0;width:0;height:auto;opacity:.88;'
+    + 'pointer-events:none;filter:drop-shadow(0 0 1px #000000b0)';
+  return { img };
 }
 
 let shown = null;
@@ -163,47 +138,86 @@ function flash(text) {
   if (!host) return;
   if (shown) { shown.remove(); shown = null; }
   if (!text) return;
+
+  // The host holds the piece at the same place the old label sat, but with no
+  // height of its own: the mask lives on the stage below, whose box is exactly
+  // the artwork, so nothing gets clipped away.
   const label = document.createElement('div');
   label.className = 'motel-place-flash';
   label.dir = 'rtl';
   label.setAttribute('role', 'status');
   label.setAttribute('aria-live', 'polite');
-  label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:auto;top:10%;display:block;pointer-events:none;'
-    + 'color:#e9e0d9;font:700 clamp(15px,3.6vw,19px)/1.2 "Motel Inventory Label",system-ui,sans-serif;'
-    + 'letter-spacing:.02em;text-align:left;padding-left:104px;max-width:calc(100% - 20px);'
-    + 'text-shadow:0 0 3px #000,0 0 7px #000000a8,0 1px 1px #000';
+  label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:0;top:10%;height:0;'
+    + 'pointer-events:none;color:#efe7df;'
+    + 'font:700 clamp(15px,3.6vw,19px)/1.2 "Motel Inventory Label",system-ui,sans-serif;letter-spacing:.02em';
+
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:absolute;left:' + INK.left + 'px;top:0;width:0;height:0;pointer-events:none';
+
   const halo = document.createElement('span');
-  halo.style.cssText = 'position:absolute;z-index:-1;left:70px;top:50%;transform:translateY(-50%);'
-    + 'width:min(58vw,200px);height:2.2em;border-radius:50%;'
-    + 'background:radial-gradient(ellipse at center,#000000a8 0%,#00000070 45%,#00000000 76%);filter:blur(4px)';
-  const roots = buildRoots();
-  label.append(halo, roots.svg);
-  label.append(document.createTextNode(text));
+  halo.style.cssText = 'position:absolute;z-index:0;left:0;top:0;transform:translateY(-50%);'
+    + 'width:120px;height:2.6em;border-radius:50%;'
+    + 'background:radial-gradient(ellipse at center,#000000a8 0%,#00000066 45%,#00000000 78%);filter:blur(6px)';
+
+  const ink = buildInk();
+  const word = document.createElement('span');
+  word.textContent = text;
+  word.style.cssText = 'position:absolute;z-index:2;left:0;top:0;white-space:nowrap;visibility:hidden;'
+    + 'text-shadow:0 0 2px #000,0 0 5px #000000c4,0 1px 2px #000';
+
+  stage.append(halo, ink.img, word);
+  label.append(stage);
   host.append(label);
   shown = label;
 
-  const timing = { duration: 2600, fill: 'both' };
-  const growth = [
-    { transform: 'translateX(-8px)', opacity: 0, offset: 0 },
-    { transform: 'translateX(0)', opacity: 1, offset: .18, easing: 'cubic-bezier(.16,.84,.3,1)' },
-    { transform: 'translateX(0)', opacity: 1, offset: .72 },
-    { transform: 'translateX(0)', opacity: 0, offset: 1 },
-  ];
-  const rootGrowth = [
-    { strokeDashoffset: 1, opacity: 0, offset: 0 },
-    { strokeDashoffset: 0, opacity: .9, offset: .3, easing: 'cubic-bezier(.3,.1,.4,1)' },
-    { strokeDashoffset: 0, opacity: .9, offset: .72 },
-    { strokeDashoffset: 1, opacity: 0, offset: 1 },
-  ];
+  const finish = () => { if (shown === label) { label.remove(); shown = null; } };
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (const path of roots.paths) path.style.strokeDashoffset = '0';
-    setTimeout(() => { if (shown === label) { label.remove(); shown = null; } }, 2000);
-    return;
-  }
-  const animation = label.animate(growth, timing);
-  for (const path of roots.paths) path.animate(rootGrowth, timing);
-  animation.finished.then(() => { if (shown === label) { label.remove(); shown = null; } }, () => { if (shown === label) { label.remove(); shown = null; } });
+  requestAnimationFrame(() => {
+    const box = word.getBoundingClientRect();
+    if (!box.width) { finish(); return; }
+    const room = Math.max(0, window.innerWidth - INK.left - 4);
+    // The art keeps the proportion of the approved preview: about three times
+    // the name's width, never below a floor, never narrower than the name needs
+    // and never wider than the screen.
+    const want = Math.max(INK.minWidth, Math.round(box.width + INK.margin));
+    const width = Math.min(want, room);
+    const height = Math.round(width * INK.aspect);
+    const wordH = box.height;
+    const stageTop = Math.round(wordH / 2 - height * INK.band);
+
+    stage.style.top = stageTop + 'px';
+    stage.style.width = width + 'px';
+    stage.style.height = height + 'px';
+    ink.img.style.width = width + 'px';
+    word.style.left = (INK.textLeft - INK.left) + 'px';
+    word.style.top = Math.round(wordH / 2 - stageTop - wordH / 2) + 'px';
+    word.style.visibility = 'visible';
+    halo.style.left = Math.round(INK.textLeft - INK.left - 34) + 'px';
+    halo.style.top = Math.round(wordH / 2 - stageTop) + 'px';
+    halo.style.width = Math.round(box.width + 68) + 'px';
+
+    if (reduce) {
+      label.style.opacity = '.9';
+      setTimeout(finish, 2000);
+      return;
+    }
+    const start = performance.now();
+    const travel = width + 90;
+    const tick = () => {
+      if (shown !== label) return;
+      const t = performance.now() - start;
+      const k = Math.min(1, Math.max(0, (t - 260) / 1750));
+      const eased = 1 - Math.pow(1 - k, 3);
+      const front = width + 50 - eased * travel;
+      const mask = 'linear-gradient(to right,rgba(0,0,0,0) ' + (front - 14) + 'px,#000 ' + (front + 14) + 'px)';
+      stage.style.maskImage = mask;
+      stage.style.webkitMaskImage = mask;
+      label.style.opacity = t > 2080 ? String(Math.max(0, 1 - (t - 2080) / 480)) : '1';
+      if (t < 2600) requestAnimationFrame(tick); else finish();
+    };
+    requestAnimationFrame(tick);
+  });
 }
 
 let last = '';
