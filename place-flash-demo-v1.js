@@ -120,8 +120,8 @@ try {
 const NAME = {
   left: 14,           // the name sits at the left edge
   top: 9,             // percent of the viewport height, same line as before
-  padX: 52,           // how far the dimmed patch reaches past the letters
-  padY: 24,
+  padX: 13,           // padding between the letters and the edge of the dimmed patch
+  padY: 8,
   fromX: -26,         // entrance offset, from the top-left
   fromY: -24,
   inMs: 600,
@@ -155,8 +155,7 @@ function flash(text) {
   // nothing at its edge, so it reads as shadow rather than a plate.
   const dim = document.createElement('span');
   dim.style.cssText = 'position:absolute;z-index:1;pointer-events:none;'
-    + 'background:radial-gradient(ellipse at center,rgba(0,0,0,.97) 0%,rgba(0,0,0,.9) 34%,rgba(0,0,0,.62) 58%,rgba(0,0,0,.18) 74%,rgba(0,0,0,0) 88%);'
-    + 'filter:blur(8px)';
+    + 'background:rgba(0,0,0,.9);border-radius:50%;filter:blur(7px)';
 
   label.append(dim, word);
   host.append(label);
@@ -169,9 +168,9 @@ function flash(text) {
     const box = word.getBoundingClientRect();
     if (!box.width) { finish(); return; }
     const w = box.width, h = box.height;
-    // Keep the patch on screen: it starts just inside the left edge rather than
-    // running off it, so the dim reads as a patch around the letters.
-    dim.style.left = (4 - NAME.left) + 'px';
+    // The patch hugs the letters with the same small padding on every side, so
+    // a short name gets a short patch instead of a fixed slab of shadow.
+    dim.style.left = (-NAME.padX) + 'px';
     dim.style.top = Math.round(h / 2 - (h + NAME.padY * 2) / 2) + 'px';
     dim.style.width = Math.round(w + NAME.padX * 2) + 'px';
     dim.style.height = Math.round(h + NAME.padY * 2) + 'px';
