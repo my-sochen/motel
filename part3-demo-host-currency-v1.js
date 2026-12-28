@@ -32,7 +32,7 @@ export function mountPart3(root,{onReady,onComplete,onAction,onError,initiallyMu
    try{
     const result=await onAction(action);
     if(!active)return;
-    if(action==='cross'&&result.complete){complete=true;frame.inert=true;frame.hidden=true;credit.hidden=true;endScreen.show({status:(result.credited||0)>0?'awarded':'completed',reward:result.credited||0,hadChapterCoins:result.replayed===true});onComplete();heading.focus({preventScroll:true});});const amount=describe(result);if(amount)show(`נוספו ${amount}`);}
+    if(action==='cross'&&result.complete){complete=true;frame.inert=true;frame.hidden=true;credit.hidden=true;endScreen.show({status:(result.credited||0)>0?'awarded':'completed',reward:result.credited||0,hadChapterCoins:result.replayed===true});onComplete();heading.focus({preventScroll:true});}
     else { const amount=describe(result);show(amount?`נוספו ${amount}`:result.duplicate?'היהלום הזה כבר זוכה לחשבון':'היהלום נמצא'); }
    }catch{if(active)show('הפעולה לא נשמרה בדמו');}
   });
