@@ -1660,9 +1660,9 @@ __export(game_exports, {
 });
 function mountPart3(host, { onEvent } = {}) {
   const root = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-  root.innerHTML = '<style>\n[hidden]{display:none!important}:host{color-scheme:dark;font:16px/1.45 Arial,sans-serif}*{box-sizing:border-box}:host{display:block;margin:0;background:#080808;color:#eee}main{max-width:70rem;margin:auto;padding:12px}h1,p{margin:0}header{display:grid;gap:4px;margin-bottom:12px}header p{font-size:.875rem;color:#ccc}.view{position:relative;aspect-ratio:4/3;background:#161616;border:1px solid #474747;overflow:hidden;isolation:isolate}.media{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.fixture{position:absolute;top:8px;left:8px;padding:3px 7px;font-size:.8rem;background:#080808df;color:#ddd;pointer-events:none}.hot{position:absolute;left:var(--left);top:var(--top);width:var(--w);height:var(--h);border:0;background:transparent;border-radius:0;padding:0;touch-action:manipulation}.hot:not(:disabled){cursor:pointer}.hot:focus-visible{outline:2px solid white;outline-offset:-3px}.hot[data-silent=true]{cursor:default}.hot[data-silent=true]:focus-visible{outline:none}.nav{position:absolute;inset:auto 8px 8px;display:flex;gap:8px;direction:ltr;pointer-events:none}.nav button{pointer-events:auto}.nav button:last-child:not(:only-child){margin-inline-start:auto}button{font:inherit;color:#eee;background:#242424;border:1px solid #666;border-radius:6px;min-height:44px;min-width:44px;padding:4px 10px;cursor:pointer;touch-action:manipulation}button:disabled{color:#999;cursor:default}.inventory{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.inventory .device-placeholder{border-style:dashed;background:#222}.inventory button[aria-pressed=true]{border-color:white;box-shadow:0 0 0 1px white}.inventory img{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-inline-end:4px}.note{margin-top:8px;min-height:24px;color:#ddd}output{display:block;margin-top:8px;font:12px ui-monospace, monospace;direction:ltr;text-align:left;color:#ccc;overflow-wrap:anywhere}\n.view{container-type:inline-size}.view.real{aspect-ratio:var(--scene-ratio)}.stage{position:absolute;inset:0;width:100%;height:100%}.stage .media{pointer-events:none}.stage .close-portrait,.stage .device-port{display:none}\n@media (orientation:portrait) and (max-width:767px){\n .view.real{height:min(148vw,calc(100svh - 200px));min-height:290px;aspect-ratio:auto}\n .view.real .stage{top:0;right:auto;bottom:0;width:auto;height:100%;aspect-ratio:var(--scene-ratio);left:50%;transform:translateX(-50%)}\n .view.real.close-view{height:auto;aspect-ratio:5/8}.view.real.close-view .stage{inset:0;width:100%;height:100%;transform:none;aspect-ratio:auto}.stage .close-portrait,.stage .device-port{display:block}.stage .close-wide,.stage .device-wide{display:none}\n}\n#blackout{position:fixed;inset:0;z-index:1000;background:#000;cursor:none}.view.black-frame{background:#000}.during-cinematic{visibility:hidden}.inventory .device-active{min-width:58px;min-height:46px}.inventory .device-active img{width:33px;height:33px}.nav:has(#action-left){justify-content:flex-start}\n@media (orientation:portrait) and (max-width:767px){.view.real.car-view .stage{left:36%}}\n\n.note:empty{display:none}\n</style><main><header><h1>THE MOTEL \xB7 \u05D7\u05DC\u05E7 3</h1><p>\u05D2\u05E8\u05E1\u05EA \u05D1\u05D3\u05D9\u05E7\u05D4 B10 \xB7 \u05D4\u05DE\u05E9\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7.</p></header><div class="view" id="view"></div><div class="inventory" id="bag" aria-label="\u05DE\u05DC\u05D0\u05D9"></div><p class="note" id="note" aria-live="polite"></p><output id="qa" aria-label="\u05DE\u05E6\u05D1 \u05D1\u05D3\u05D9\u05E7\u05D4"></output></main><div id="blackout" hidden aria-hidden="true"></div>';
+  root.innerHTML = '<style>\n[hidden]{display:none!important}:host{color-scheme:dark;font:16px/1.45 Arial,sans-serif}*{box-sizing:border-box}:host{display:block;margin:0;background:#080808;color:#eee}main{max-width:70rem;margin:auto;padding:12px}h1,p{margin:0}header{display:grid;gap:4px;margin-bottom:12px}header p{font-size:.875rem;color:#ccc}.view{position:relative;aspect-ratio:4/3;background:#161616;border:1px solid #474747;overflow:hidden;isolation:isolate}.media{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.fixture{position:absolute;top:8px;left:8px;padding:3px 7px;font-size:.8rem;background:#080808df;color:#ddd;pointer-events:none}.hot{position:absolute;left:var(--left);top:var(--top);width:var(--w);height:var(--h);border:0;background:transparent;border-radius:0;padding:0;touch-action:manipulation}.hot:not(:disabled){cursor:pointer}.hot:focus-visible{outline:2px solid white;outline-offset:-3px}.hot[data-silent=true]{cursor:default}.hot[data-silent=true]:focus-visible{outline:none}.nav{position:absolute;inset:auto 8px 8px;display:flex;gap:8px;direction:ltr;pointer-events:none}.nav button{pointer-events:auto}.nav button:last-child:not(:only-child){margin-inline-start:auto}button{font:inherit;color:#eee;background:#242424;border:1px solid #666;border-radius:6px;min-height:44px;min-width:44px;padding:4px 10px;cursor:pointer;touch-action:manipulation}button:disabled{color:#999;cursor:default}.inventory{margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.inventory .device-placeholder{border-style:dashed;background:#222}.inventory button[aria-pressed=true]{border-color:white;box-shadow:0 0 0 1px white}.inventory img{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-inline-end:4px}.note{margin-top:8px;min-height:24px;color:#ddd}output{display:block;margin-top:8px;font:12px ui-monospace, monospace;direction:ltr;text-align:left;color:#ccc;overflow-wrap:anywhere}\n.view{container-type:inline-size}.view.real{aspect-ratio:var(--scene-ratio)}.stage{position:absolute;inset:0;width:100%;height:100%}.stage .media{pointer-events:none}.stage .close-portrait,.stage .device-port{display:none}\n@media (orientation:portrait) and (max-width:767px){\n .view.real{height:min(148vw,calc(100svh - 200px));min-height:290px;aspect-ratio:auto}\n .view.real .stage{top:0;right:auto;bottom:0;width:auto;height:100%;aspect-ratio:var(--scene-ratio);left:50%;transform:translateX(-50%)}\n .view.real.close-view{height:auto;aspect-ratio:5/8}.view.real.close-view .stage{inset:0;width:100%;height:100%;transform:none;aspect-ratio:auto}.stage .close-portrait,.stage .device-port{display:block}.stage .close-wide,.stage .device-wide{display:none}\n}\n#blackout{position:fixed;inset:0;z-index:1000;background:#000;cursor:none}.view.black-frame{background:#000}.during-cinematic{visibility:hidden}.inventory .device-active{min-width:58px;min-height:46px}.inventory .device-active img{width:33px;height:33px}.nav:has(#action-left){justify-content:flex-start}\n@media (orientation:portrait) and (max-width:767px){.view.real.car-view .stage{left:36%}}\n\n.note:empty{display:none}#bag .ui-slot button.syringe-anim-toggle{position:absolute;left:-7.5px;top:-7.5px;width:24px;height:24px;min-width:0;min-height:0;max-width:none;max-height:none;padding:0;margin:0;border:0;background:transparent;display:grid;place-items:center;z-index:3;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#bag .ui-slot button.syringe-anim-toggle:focus-visible{outline:1px solid #fff;outline-offset:1px}#bag .ui-slot .syringe-anim-toggle svg{display:block;pointer-events:none;width:12px;height:12px}#bag .ui-slot:has(.syringe-anim-toggle:focus-visible)::after{content:none}.syringe-anim-lane{position:fixed;z-index:40;box-sizing:border-box;display:grid;place-items:center;width:max-content;min-width:71px;max-width:calc(100% - 16px);height:28px;padding:0 8px;border:1px solid #8f8f8f;border-radius:9px;background:linear-gradient(165deg,#1c1c1c,#0b0b0b);box-shadow:0 3px 8px #0008;color:#f4f4f4;white-space:nowrap;pointer-events:none;font:700 13.5px/1 "Motel Inventory Label",system-ui,sans-serif;transform:translateX(-50%)}\n</style><main><header><h1>THE MOTEL \xB7 \u05D7\u05DC\u05E7 3</h1><p>\u05D2\u05E8\u05E1\u05EA \u05D1\u05D3\u05D9\u05E7\u05D4 B10 \xB7 \u05D4\u05DE\u05E9\u05DA \u05D4\u05DE\u05E9\u05D7\u05E7.</p></header><div class="view" id="view"></div><div class="inventory" id="bag" aria-label="\u05DE\u05DC\u05D0\u05D9"></div><p class="note" id="note" aria-live="polite"></p><output id="qa" aria-label="\u05DE\u05E6\u05D1 \u05D1\u05D3\u05D9\u05E7\u05D4"></output></main><div id="blackout" hidden aria-hidden="true"></div>';
   const GREEN_DIAMOND_POINTS = 85;
-  const fresh = () => ({ scene: "forest", inventory: ["statue"], selected: null, diamondCollected: false, greenDiamondCollected: false, rearSeatRevealed: false, bonusPoints: 0, statue_placed: false, entityVisible: false, transformations: 0, lockChecked: false, deviceCollected: false, entry: 0, transition: 0, body: "adult", eyes: "open", color: "line", fenceTested: false, fenceCrossed: false, childPedalsViewed: false, crashed: false, wallBreached: false, waterworksLocked: false, pipeBlocked: false, activationOrigin: null, valveSide: "center", valveRun: newValveRun(), pipeUnlocked: false, buoyRevealed: false, pipeWallVisited: false, pipeLevel: 0, pipePuzzle: initialPipeState(0), pipeOutlet: false, pipeComplete: false });
+  const fresh = () => ({ scene: "forest", inventory: ["statue"], selected: null, diamondCollected: false, greenDiamondCollected: false, rearSeatRevealed: false, bonusPoints: 0, statue_placed: false, entityVisible: false, transformations: 0, lockChecked: false, deviceCollected: false, entry: 0, transition: 0, body: "adult", eyes: "open", color: "line", fenceTested: false, fenceCrossed: false, childPedalsViewed: false, crashed: false, wallBreached: false, waterworksLocked: false, pipeBlocked: false, activationOrigin: null, valveSide: "center", valveRun: newValveRun(), pipeUnlocked: false, buoyRevealed: false, pipeWallVisited: false, pipeLevel: 0, pipePuzzle: initialPipeState(0), pipeOutlet: false, pipeComplete: false, syringeUsed: false, syringeAnim: true });
   const leave = (s2, scene) => ({ ...s2, scene, entityVisible: false });
   const factoryFront = (body) => body === "child" ? "childFactory" : "factory";
   const fenceView = (body) => body === "child" ? "childFence" : "factoryFence";
@@ -1670,6 +1670,8 @@ function mountPart3(host, { onEvent } = {}) {
   const waterView = (body) => body === "child" ? "waterworksChild" : "waterworksAdult";
   const fronts = ["factory", "factoryUse", "childFactory"];
   const sameArea = (scene, body) => scene === "crashRearSeat" && body === "adult" ? "crashInterior" : fronts.includes(scene) ? factoryFront(body) : ["childFence", "factoryFence"].includes(scene) ? fenceView(body) : ["childCar", "adultCar"].includes(scene) ? carView(body) : ["waterworksChild", "waterworksAdult", "waterworksAdultClose"].includes(scene) ? waterView(body) : scene;
+  const SYRINGE_TOGGLE = true;
+  const SYRINGE_DEV = false;
   const canUseSyringe = (s2) => s2.deviceCollected && s2.inventory.includes("device") && !isCinematic(s2) && !["placement", "placementWide", "placementBeam", "waterworksBuoyRise", "waterworksBuoyZoom", "waterworksPipeWall", "waterworksFarLanding"].includes(s2.scene);
   const changedForm = (s2, body) => ({ ...leave(s2, sameArea(s2.activationOrigin, body)), body, eyes: "open", color: body === "child" ? "color" : "line", activationOrigin: null, transformations: s2.transformations + 1, pipeBlocked: false, rearSeatRevealed: s2.rearSeatRevealed || s2.crashed && s2.activationOrigin === "crashInterior" && s2.body === "adult" && body === "child" });
   const canLookAtRearSeat = (s2) => s2.crashed && s2.scene === "crashInterior" && s2.body === "child" && s2.rearSeatRevealed;
@@ -1753,8 +1755,18 @@ function mountPart3(host, { onEvent } = {}) {
       case "device":
         if (!canPickDevice(s2)) return s2;
         return { ...s2, deviceCollected: true, inventory: [...s2.inventory, "device"] };
-      case "activate-device":
-        return canUseSyringe(s2) ? { ...leave(s2, s2.body === "child" ? "injectChild" : "injectAdult"), activationOrigin: s2.scene, transition: s2.transition + 1 } : s2;
+      case "activate-device": {
+        if (!canUseSyringe(s2)) return s2;
+        const firstUse = s2.syringeUsed !== true;
+        if (!firstUse && SYRINGE_TOGGLE && s2.syringeAnim === false) {
+          const origin = { ...s2, activationOrigin: s2.scene };
+          const done = s2.body === "child" ? finishAdultTransfer(origin) : changedForm(origin, "child");
+          return { ...done, transition: s2.transition + 1, syringeUsed: true };
+        }
+        return { ...leave(s2, s2.body === "child" ? "injectChild" : "injectAdult"), activationOrigin: s2.scene, transition: s2.transition + 1, syringeUsed: true };
+      }
+      case "toggle-syringe-anim":
+        return s2.syringeUsed === true ? { ...s2, syringeAnim: s2.syringeAnim === false } : s2;
       case "left":
         if (s2.scene === "pit") return leave(s2, "forest");
         if (s2.scene === "side") return leave(s2, factoryFront(s2.body));
@@ -2573,6 +2585,10 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
     }
   };
   const command = (type, extra = {}) => {
+    if (type === "activate-device" && !extra.blink && SYRINGE_TOGGLE && s.syringeUsed === true && s.syringeAnim === false && canUseSyringe(s)) {
+      blinkSwap(() => command("activate-device", { blink: true }));
+      return;
+    }
     let pendingClip;
     if (type === "flood-cross" && s.scene === "waterworksFloodChamber" && visualPass?.ready && (!s.pipeComplete || s.body === "child")) {
       revealActionNote(s.body === "child" ? "\u05D4\u05DE\u05D9\u05DD \u05E2\u05DE\u05D5\u05E7\u05D9\u05DD \u05DE\u05D3\u05D9" : "\u05D4\u05D7\u05D3\u05E8 \u05DE\u05D5\u05E6\u05E3. \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05DE\u05E4\u05DC\u05E1 \u05D4\u05DE\u05D9\u05DD.", true);
@@ -3078,11 +3094,6 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
     if (fronts.includes(s.scene)) nav.append(navArrow("back", "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D9\u05E2\u05E8"), navArrow("right", "\u05D9\u05DE\u05D9\u05E0\u05D4 \u05DC\u05E9\u05D1\u05D9\u05DC"), navArrow("left", "\u05E9\u05DE\u05D0\u05DC\u05D4 \u05D0\u05DC \u05D4\u05D2\u05D3\u05E8"));
     if (s.scene === "pit" || s.scene === "side") nav.append(navArrow("left", s.scene === "pit" ? "\u05E9\u05DE\u05D0\u05DC\u05D4 \u05DC\u05D9\u05E2\u05E8" : "\u05E9\u05DE\u05D0\u05DC\u05D4 \u05DC\u05D7\u05D6\u05D9\u05EA \u05D4\u05DE\u05E4\u05E2\u05DC"));
     if (["pitClose", "lock", "stoneClearing", "syringeClose"].includes(s.scene)) nav.append(navArrow("back", "\u05D7\u05D6\u05E8\u05D4"));
-    if (canSkipTransformation(s)) {
-      const skip = control("\u05D3\u05D9\u05DC\u05D5\u05D2", "skip-transform", { caption: "\u05D3\u05D9\u05DC\u05D5\u05D2 \u05E2\u05DC \u05D4\u05D0\u05E0\u05D9\u05DE\u05E6\u05D9\u05D4" });
-      skip.onclick = () => command("skip-transform", { from: s.scene, transition: s.transition });
-      nav.append(skip);
-    }
     if (canLookAtRearSeat(s)) nav.append(navArrow("look-rear-seat", "\u05DC\u05D4\u05D1\u05D9\u05D8 \u05DC\u05D0\u05D7\u05D5\u05E8 \u05D0\u05DC \u05D4\u05DE\u05D5\u05E9\u05D1 \u05D4\u05D0\u05D7\u05D5\u05E8\u05D9", false, "back"));
     const storyBack = { crashRearSeat: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05DE\u05D5\u05E9\u05D1 \u05D4\u05E0\u05D4\u05D2", childCar: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D2\u05D3\u05E8", adultCar: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D2\u05D3\u05E8", crashInterior: "\u05D9\u05E6\u05D9\u05D0\u05D4 \u05DE\u05D3\u05DC\u05EA \u05D4\u05E8\u05DB\u05D1", crashExterior: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D2\u05D3\u05E8", waterworksAdult: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05E8\u05DB\u05D1 \u05D0\u05D7\u05E8\u05D9 \u05D4\u05D4\u05EA\u05E0\u05D2\u05E9\u05D5\u05EA", waterworksAdultClose: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D7\u05D3\u05E8 \u05D4\u05DE\u05D9\u05DD", waterworksChild: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05E8\u05DB\u05D1 \u05D0\u05D7\u05E8\u05D9 \u05D4\u05D4\u05EA\u05E0\u05D2\u05E9\u05D5\u05EA", waterworksPipeInside: "\u05D7\u05D6\u05E8\u05D4 \u05DC\u05E4\u05EA\u05D7 \u05D4\u05E6\u05D9\u05E0\u05D5\u05E8" }[s.scene];
     if (storyBack) nav.append(backArrow(storyBack, s.scene === "crashInterior" ? "left" : "back"));
@@ -3100,6 +3111,93 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
     if (cinematicVideo && !cinematicVideo.matte) return pass.painted;
     return readySceneImages(pass, extraPaint);
   }
+  const LANE_FONT = "https://my-sochen.github.io/motel/motel-inventory-roots.ttf";
+  const laneText = { on: "\u05D0\u05E0\u05D9\u05DE\u05E6\u05D9\u05D4 \u05E4\u05D5\u05E2\u05DC\u05EA", off: "\u05D0\u05E0\u05D9\u05DE\u05E6\u05D9\u05D4 \u05DB\u05D1\u05D5\u05D9\u05D4" };
+  const studPath = (x, y, w, c) => {
+    const p = [[x + c, y], [x + w - c, y], [x + w, y + c], [x + w, y + w - c], [x + w - c, y + w], [x + c, y + w], [x, y + w - c], [x, y + c]];
+    return p.map((q, i) => (i ? "L" : "M") + q[0].toFixed(2) + " " + q[1].toFixed(2)).join(" ") + " Z";
+  };
+  function studSVG(on) {
+    const S = 12, c = 3.4, w = 0.8, gap = 1.3, iw = 0.45, ins = w / 2 + gap;
+    const outer = studPath(0, 0, S, c), inner = studPath(ins, ins, S - 2 * ins, (S - 2 * ins) * (c / S));
+    const face = on ? "#e2ddd6" : "#141211", rim = on ? "#c9c4be" : "#b9b4ae", edge = on ? "#a9a49f" : "#3b3733";
+    return '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" style="overflow:visible">'
+      + '<path d="' + outer + '" fill="#0b0a0a" stroke="#0b0a0a" stroke-width="' + (w + 0.7).toFixed(2) + '" stroke-linejoin="miter"/>'
+      + '<path d="' + outer + '" fill="none" stroke="' + rim + '" stroke-width="' + w + '" stroke-linejoin="miter"/>'
+      + '<path d="' + inner + '" fill="' + face + '" stroke="' + edge + '" stroke-width="' + iw + '" stroke-linejoin="miter"/></svg>';
+  }
+  function ensureLaneFont() {
+    const doc = root.ownerDocument || document;
+    if (doc.getElementById("motel-lane-font")) return;
+    const st = doc.createElement("style");
+    st.id = "motel-lane-font";
+    st.textContent = '@font-face{font-family:"Motel Inventory Label";src:url("' + LANE_FONT + '") format("truetype");font-display:swap}';
+    (doc.head || doc.documentElement).append(st);
+  }
+  function showSyringeLane(text) {
+    ensureLaneFont();
+    root.querySelector("#syringe-anim-lane")?.remove();
+    const lane = document.createElement("span");
+    lane.id = "syringe-anim-lane";
+    lane.className = "syringe-anim-lane";
+    lane.dir = "rtl";
+    lane.setAttribute("aria-hidden", "true");
+    lane.textContent = text;
+    const r = bag.getBoundingClientRect();
+    lane.style.left = r.left + r.width / 2 + "px";
+    lane.style.bottom = window.innerHeight - r.top + 8 + "px";
+    root.append(lane);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTimeout(() => lane.remove(), 1500);
+      return;
+    }
+    const animation = lane.animate([
+      { opacity: 0, transform: "translate(-50%,6px)", offset: 0 },
+      { opacity: 1, transform: "translate(-50%,0)", offset: 0.1, easing: "linear" },
+      { opacity: 1, transform: "translate(-50%,0)", offset: 0.91 },
+      { opacity: 0, transform: "translate(-50%,2px)", offset: 1 }
+    ], { duration: 1650, fill: "both" });
+    animation.finished.then(() => lane.remove(), () => lane.remove());
+  }
+  let blinking = false;
+  function blinkSwap(swap) {
+    if (blinking) return;
+    const shell = root.querySelector("main");
+    if (!shell || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
+    blinking = true;
+    shell.style.animation = "open-adult-eye-lids 420ms both ease-in-out reverse";
+    setTimeout(() => {
+      swap();
+      const started = performance.now();
+      const open = () => {
+        shell.style.animation = "open-adult-eye-lids 700ms both ease-in-out";
+        setTimeout(() => { shell.style.animation = ""; blinking = false; }, 720);
+      };
+      const wait = () => {
+        if (!view.hasAttribute("data-awaiting-visual") || performance.now() - started > 900) { open(); return; }
+        requestAnimationFrame(wait);
+      };
+      requestAnimationFrame(wait);
+    }, 420);
+  }
+  function syringeToggleControl() {
+    const on = s.syringeAnim !== false;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = "action-toggle-syringe-anim";
+    b.className = "syringe-anim-toggle";
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", String(on));
+    b.setAttribute("aria-label", "\u05D0\u05E0\u05D9\u05DE\u05E6\u05D9\u05D9\u05EA \u05D4\u05DE\u05D6\u05E8\u05E7");
+    b.title = "\u05D0\u05E0\u05D9\u05DE\u05E6\u05D9\u05D9\u05EA \u05D4\u05DE\u05D6\u05E8\u05E7";
+    b.innerHTML = studSVG(on);
+    b.addEventListener("click", (event) => {
+      event.stopPropagation();
+      command("toggle-syringe-anim");
+      showSyringeLane(s.syringeAnim !== false ? laneText.on : laneText.off);
+    });
+    return b;
+  }
   function paintInventory(disable = false) {
     bag.replaceChildren();
     const frameLeft = [290, 199, 110, 19];
@@ -3115,6 +3213,7 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
       obj.title = name;
       if (i === "device") {
         obj.className = "device-inactive";
+        if (SYRINGE_TOGGLE && s.syringeUsed) cell.append(syringeToggleControl());
       }
       if (i === "statue") obj.setAttribute("aria-pressed", String(s.selected === i));
       const im = new Image();
