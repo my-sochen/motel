@@ -22,11 +22,10 @@ const PLACES = {
   'v:adultCar': 'מעבר לגדר',
   'v:crashInterior': 'פנים הרכב',
   'v:crashRearSeat': 'מושב אחורי',
-  'v:crashExterior': 'פריצה במפעל',
+  'v:crashExterior': 'פירצה במפעל',
   'v:waterworksAdult': 'מפעל המים',
   'v:waterworksChild': 'מפעל המים',
   'v:waterworksMachinery': 'חדר הצינורות',
-  'v:waterworksFloodPipeInside': 'חדר מוצף',
   'v:waterworksFloodChamber': 'חדר מוצף',
 };
 // The child body renders in colour; where the place also exists in black and
