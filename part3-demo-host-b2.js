@@ -1,3 +1,5 @@
+import { mountEndScreen } from './end-screen.js';
+
 export function mountPart3(root,{onReady,onComplete,onAction,onError,initiallyMuted}){
  const style=document.createElement('style');style.textContent=`
   .chapter-run{position:absolute;inset:var(--chapter-controls-height,48px) 0 0;background:#080808}
@@ -11,11 +13,10 @@ export function mountPart3(root,{onReady,onComplete,onAction,onError,initiallyMu
  const wrap=document.createElement('div');wrap.className='chapter-run';
  const frame=document.createElement('iframe');frame.title='המוטל: המפעל הנטוש';frame.src='./part3-demo-play-b2.html';frame.allow='autoplay';
  const credit=document.createElement('div');credit.className='credit';credit.dir='rtl';credit.setAttribute('role','status');credit.hidden=true;
- const ending=document.createElement('section');ending.className='end';ending.dir='rtl';ending.hidden=true;ending.setAttribute('aria-labelledby','part3-finish-title');
- const picture=new Image();picture.src='./part3-demo-syringe.webp';picture.alt='המזרק';picture.width=314;picture.height=134;
- const heading=document.createElement('h2');heading.id='part3-finish-title';heading.tabIndex=-1;heading.textContent='הפרק הושלם';
- ending.append(picture,heading);
- wrap.append(frame,credit,ending);root.replaceChildren(style,wrap);
+ wrap.append(frame,credit);root.replaceChildren(style,wrap);
+ const endScreen=mountEndScreen(wrap,{image:'./part3-demo-syringe.webp',imageAlt:'המזרק'});
+ const ending=endScreen.section;ending.dir='rtl';ending.setAttribute('aria-labelledby','part3-finish-title');
+ const heading=ending.querySelector('h2');heading.id='part3-finish-title';
  let active=true,muted=initiallyMuted,timer=0,queued=Promise.resolve(),complete=false;
  const setMuted=value=>{muted=value;frame.contentWindow?.postMessage({source:'motel-demo-shell',kind:'mute',value},location.origin);};
  const show=text=>{clearTimeout(timer);credit.textContent=text;credit.hidden=false;timer=setTimeout(()=>{credit.hidden=true;},3800);};
@@ -30,7 +31,7 @@ export function mountPart3(root,{onReady,onComplete,onAction,onError,initiallyMu
    try{
     const result=await onAction(action);
     if(!active)return;
-    if(action==='cross'&&result.complete){complete=true;frame.inert=true;frame.hidden=true;credit.hidden=true;ending.hidden=false;onComplete();heading.focus({preventScroll:true});}
+    if(action==='cross'&&result.complete){complete=true;frame.inert=true;frame.hidden=true;credit.hidden=true;endScreen.show({status:result.credited>0?'awarded':'completed',reward:result.credited||0,hadChapterCoins:result.replayed===true});onComplete();heading.focus({preventScroll:true});}
     else show(result.credited>0?`נוספו ${result.credited} מטבעות לארנק`:'היהלום הזה כבר זוכה לחשבון');
    }catch{if(active)show('הפעולה לא נשמרה בארנק ההדגמה');}
   });
