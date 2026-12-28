@@ -1675,7 +1675,7 @@ function mountPart3(host, { onEvent } = {}) {
   const canUseSyringe = (s2) => s2.deviceCollected && s2.inventory.includes("device") && !isCinematic(s2) && !["placement", "placementWide", "placementBeam", "waterworksBuoyRise", "waterworksBuoyZoom", "waterworksPipeWall", "waterworksFarLanding"].includes(s2.scene);
   const changedForm = (s2, body) => ({ ...leave(s2, sameArea(s2.activationOrigin, body)), body, eyes: "open", color: body === "child" ? "color" : "line", activationOrigin: null, transformations: s2.transformations + 1, pipeBlocked: false, rearSeatRevealed: s2.rearSeatRevealed || s2.crashed && s2.activationOrigin === "crashInterior" && s2.body === "adult" && body === "child" });
   const canLookAtRearSeat = (s2) => s2.crashed && s2.scene === "crashInterior" && s2.body === "child" && s2.rearSeatRevealed;
-  const finishAdultTransfer = (s2) => s2.activationOrigin === "childCar" ? { ...leave(s2, "reopenAdultEyes"), eyes: "opening", body: "adult", color: "line" } : (SYRINGE_TOGGLE && s2.syringeUsed === true && s2.syringeAnim === false ? { ...changedForm(s2, "adult"), eyeOpenPulse: (s2.eyeOpenPulse || 0) + 1 } : changedForm(s2, "adult"));
+  const finishAdultTransfer = (s2) => changedForm(s2, "adult");
   function step(s2, action, waterworksReady2 = false) {
     switch (action.type) {
       case "choose-statue":
@@ -1759,7 +1759,9 @@ function mountPart3(host, { onEvent } = {}) {
         if (!canUseSyringe(s2)) return s2;
         const firstUse = s2.syringeUsed !== true;
         if (!firstUse && SYRINGE_TOGGLE && s2.syringeAnim === false) {
-          return { ...leave(s2, s2.body === "child" ? "transferToAdult" : "transferToChild"), activationOrigin: s2.scene, transition: s2.transition + 1, syringeUsed: true };
+          const origin = { ...s2, activationOrigin: s2.scene };
+          const done = changedForm(origin, s2.body === "child" ? "adult" : "child");
+          return { ...done, transition: s2.transition + 1, syringeUsed: true };
         }
         return { ...leave(s2, s2.body === "child" ? "injectChild" : "injectAdult"), activationOrigin: s2.scene, transition: s2.transition + 1, syringeUsed: true };
       }
@@ -2583,6 +2585,12 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
     }
   };
   const command = (type, extra = {}) => {
+    const eyeOff = type === "activate-device" && SYRINGE_TOGGLE && s.syringeUsed === true && s.syringeAnim === false && canUseSyringe(s);
+    const eyeAfterClip = SYRINGE_TOGGLE && type === "advance-cinematic" && s.syringeAnim !== false && (s.scene === "transferToChild" || s.scene === "transferToAdult");
+    if (!extra.eye && (eyeOff || eyeAfterClip)) {
+      eyeSwap(() => command(type, { ...extra, eye: true }));
+      return;
+    }
     let pendingClip;
     if (type === "flood-cross" && s.scene === "waterworksFloodChamber" && visualPass?.ready && (!s.pipeComplete || s.body === "child")) {
       revealActionNote(s.body === "child" ? "\u05D4\u05DE\u05D9\u05DD \u05E2\u05DE\u05D5\u05E7\u05D9\u05DD \u05DE\u05D3\u05D9" : "\u05D4\u05D7\u05D3\u05E8 \u05DE\u05D5\u05E6\u05E3. \u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D5\u05E8\u05D9\u05D3 \u05D0\u05EA \u05DE\u05E4\u05DC\u05E1 \u05D4\u05DE\u05D9\u05DD.", true);
@@ -2664,12 +2672,6 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
     });
     if (previous.activationOrigin && !s.activationOrigin && !isCinematic(s)) painted.then((ok) => {
       if (ok && s === next) bag.querySelector("#action-activate-device")?.focus({ preventScroll: true });
-    });
-    if (SYRINGE_TOGGLE && s.eyeOpenPulse && s.eyeOpenPulse !== previous.eyeOpenPulse) painted.then(() => {
-      const v = root.querySelector("#view");
-      if (!v) return;
-      v.style.animation = "open-adult-eye-lids 1000ms both ease-in-out, open-adult-eye-focus 1000ms both ease-in-out";
-      setTimeout(() => { v.style.animation = ""; }, 1150);
     });
     if (type === "cinematic-unavailable" && isInjection(previous.scene)) revealActionNote("\u05D4\u05D0\u05E0\u05D9\u05DE\u05E6\u05D9\u05D4 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05E0\u05D4. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05DC\u05D7\u05D5\u05E5 \u05E9\u05D5\u05D1 \u05E2\u05DC \u05D4\u05DE\u05D6\u05E8\u05E7.");
   };
@@ -3158,6 +3160,22 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
       { opacity: 0, transform: "translate(-50%,2px)", offset: 1 }
     ], { duration: 1650, fill: "both" });
     animation.finished.then(() => lane.remove(), () => lane.remove());
+  }
+  let eyeBusy = false;
+  function eyeSwap(swap) {
+    const v = root.querySelector("#view");
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { swap(); return; }
+    if (eyeBusy) return;
+    eyeBusy = true;
+    v.style.animation = "open-adult-eye-lids 1000ms both ease-in-out reverse, open-adult-eye-focus 1000ms both ease-in-out reverse";
+    setTimeout(() => {
+      swap();
+      const nv = root.querySelector("#view");
+      const done = () => { if (nv) nv.style.animation = ""; eyeBusy = false; };
+      if (!nv) { eyeBusy = false; return; }
+      nv.style.animation = "open-adult-eye-lids 1000ms both ease-in-out, open-adult-eye-focus 1000ms both ease-in-out";
+      setTimeout(done, 1020);
+    }, 1000);
   }
   function syringeToggleControl() {
     const on = s.syringeAnim !== false;
