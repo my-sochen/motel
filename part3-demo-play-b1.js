@@ -1936,6 +1936,7 @@ function mountPart3(host, { onEvent } = {}) {
 :is(#view,#previous-view) .nav button.ui-arrow:is([data-dir=back],[data-dir=forward]) img{max-height:49px}
 :is(#view,#previous-view) .nav button.ui-arrow:focus-visible{outline:2px solid #fff;outline-offset:1px}
 #bag.inventory{display:block;position:relative;margin:12px auto 0;width:min(100%,350px);aspect-ratio:389/117;background:#080808 url("${media("../b05/assets/70038c7a6725f30601.png")}") center/100% 100% no-repeat}
+#bag .motel-kit-frame{position:absolute;inset:0;pointer-events:none}
 #bag .ui-slot{position:absolute;top:12%;height:76%;width:20.4%;display:grid;place-items:center;transform:translateX(-50%)}
 #bag .ui-slot :is(button,.device-inactive){width:100%;height:100%;min-height:44px;min-width:0;display:grid;place-items:center;margin:0;padding:3px;border:none;background:transparent;border-radius:0}
 #bag .ui-slot img,#bag .ui-slot .device-active img{width:100%;height:100%;max-height:64px;max-width:67px;object-fit:contain;margin:0}
@@ -3195,6 +3196,15 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
     });
     return b;
   }
+  // Shared inventory frame (same structure as the beta chapters): the dock's items live in one
+  // .motel-kit-frame wrapper. The demo keeps its own frame art and its own selection rule, and the
+  // wrapper fills the dock exactly, so nothing moves or changes on screen.
+  function mountInventoryFrame(dock) {
+    let frame = dock.querySelector(":scope > .motel-kit-frame");
+    if (!frame) { frame = document.createElement("div"); frame.className = "motel-kit-frame"; dock.append(frame); }
+    for (const child of [...dock.children]) if (child !== frame) frame.append(child);
+    return frame;
+  }
   function paintInventory(disable = false) {
     bag.replaceChildren();
     const frameLeft = [290, 199, 110, 19];
@@ -3223,6 +3233,7 @@ main{position:absolute;inset:0;max-width:none;margin:0;padding:0;overflow:hidden
     bag.classList.toggle("during-cinematic", isCinematic(s));
     if (disable) for (const b of bag.querySelectorAll("button")) b.disabled = true;
   }
+    mountInventoryFrame(bag);
   function reportQA() {
     qa.dataset.bonusPoints = String(s.bonusPoints);
     qa.dataset.pipeUnlocked = String(s.pipeUnlocked);
