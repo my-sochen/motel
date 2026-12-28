@@ -148,11 +148,17 @@ function flash(text) {
   label.setAttribute('role', 'status');
   label.setAttribute('aria-live', 'polite');
   label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:0;top:10%;height:0;'
-    + 'pointer-events:none;color:#efe7df;'
+    + 'opacity:0;pointer-events:none;color:#efe7df;'
     + 'font:700 clamp(15px,3.6vw,19px)/1.2 "Motel Inventory Label",system-ui,sans-serif;letter-spacing:.02em';
 
   const stage = document.createElement('div');
   stage.style.cssText = 'position:absolute;left:' + INK.left + 'px;top:0;width:0;height:0;pointer-events:none';
+  // Hide the whole stage from the very first paint. Without this the piece is
+  // laid out unmasked for one frame before the sweep starts, which reads as the
+  // name and ink popping in ahead of the animation.
+  const HIDDEN = 'linear-gradient(to right,rgba(0,0,0,0) 0px,#000 0px)';
+  stage.style.maskImage = HIDDEN;
+  stage.style.webkitMaskImage = HIDDEN;
 
   const halo = document.createElement('span');
   halo.style.cssText = 'position:absolute;z-index:0;left:0;top:0;transform:translateY(-50%);'
@@ -192,21 +198,13 @@ function flash(text) {
     ink.img.style.width = width + 'px';
     word.style.left = (INK.textLeft - INK.left) + 'px';
     word.style.top = Math.round(wordH / 2 - stageTop - wordH / 2) + 'px';
-    word.style.visibility = 'visible';
     halo.style.left = Math.round(INK.textLeft - INK.left - 34) + 'px';
     halo.style.top = Math.round(wordH / 2 - stageTop) + 'px';
     halo.style.width = Math.round(box.width + 68) + 'px';
 
-    if (reduce) {
-      label.style.opacity = '.9';
-      setTimeout(finish, 2000);
-      return;
-    }
-    const start = performance.now();
     const travel = width + 90;
-    const tick = () => {
-      if (shown !== label) return;
-      const t = performance.now() - start;
+    const start = performance.now();
+    const paint = (t) => {
       const k = Math.min(1, Math.max(0, (t - 260) / 1750));
       const eased = 1 - Math.pow(1 - k, 3);
       const front = width + 50 - eased * travel;
@@ -214,6 +212,21 @@ function flash(text) {
       stage.style.maskImage = mask;
       stage.style.webkitMaskImage = mask;
       label.style.opacity = t > 2080 ? String(Math.max(0, 1 - (t - 2080) / 480)) : '1';
+    };
+    // The opening mask goes on first, while the word is still hidden, so the
+    // frame that first shows anything already shows it mid-sweep.
+    paint(0);
+    word.style.visibility = 'visible';
+
+    if (reduce) {
+      label.style.opacity = '.9';
+      setTimeout(finish, 2000);
+      return;
+    }
+    const tick = () => {
+      if (shown !== label) return;
+      const t = performance.now() - start;
+      paint(t);
       if (t < 2600) requestAnimationFrame(tick); else finish();
     };
     requestAnimationFrame(tick);
