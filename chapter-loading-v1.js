@@ -1,4 +1,8 @@
-/* Chapter cards: keep the card image hidden behind a loading screen until it has loaded. */
+/* Chapter cards: keep the card image hidden behind a loading screen until it has loaded.
+   DEMO ONLY: this copy also holds the loading screen on screen for DEMO_MIN_MS the first time a
+   card image is revealed in a page session, so the state is actually visible on a fast
+   connection. Never ship this file to the beta. */
+var DEMO_MIN_MS = 1400;
 (function () {
   'use strict';
   var STYLE_ID = 'chapter-loading-style';
@@ -31,6 +35,8 @@
     if (ok) { img.style.visibility = ''; card.classList.add('card-loaded'); }
   }
 
+  var revealed = {};
+
   function watch(tile) {
     if (!tile || tile.dataset.cardLoad) return;
     var card = tile.querySelector('.chapter-card');
@@ -39,21 +45,28 @@
     if (!img) return;
     tile.dataset.cardLoad = 'watching';
 
+    var key = img.getAttribute('src') || '';
     var settled = false;
+    var started = 0;
+
     function finish(ok) {
       if (settled) return;
       settled = true;
       tile.dataset.cardLoad = ok ? 'done' : 'failed';
+      if (ok) revealed[key] = true;
       clear(card, img, ok);
     }
-    img.addEventListener('load', function () { finish(true); });
-    img.addEventListener('error', function () { finish(false); });
-
-    if (img.complete) {
-      if (img.naturalWidth > 0) { finish(true); return; }
-      finish(false);
-      return;
+    function reveal(ok) {
+      var wait = Math.max(0, DEMO_MIN_MS - (Date.now() - started));
+      if (wait > 0) window.setTimeout(function () { finish(ok); }, wait);
+      else finish(ok);
     }
+
+    if (revealed[key] && img.complete && img.naturalWidth > 0) { finish(true); return; }
+
+    started = Date.now();
+    img.addEventListener('load', function () { reveal(true); });
+    img.addEventListener('error', function () { reveal(false); });
 
     card.classList.add('card-loading');
     card.setAttribute('aria-busy', 'true');
@@ -69,6 +82,11 @@
       ov.appendChild(sp);
       ov.appendChild(tx);
       card.insertBefore(ov, card.firstChild);
+    }
+
+    if (img.complete) {
+      if (img.naturalWidth > 0) reveal(true);
+      else reveal(false);
     }
     window.setTimeout(function () { finish(img.naturalWidth > 0); }, 30000);
   }
