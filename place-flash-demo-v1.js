@@ -115,22 +115,20 @@ try {
   }
 } catch { /* the fallback stack still reads fine */ }
 
-// Ink flourish behind the place name: a real brush artwork with the name
-// composed into it. The art is anchored to the left edge of the screen and the
-// name sits in the gap between its two strands, so the ink rises over the
-// letters without crossing them. One mask sweeps the whole piece right to left,
-// so the ink and the name arrive together, in reading order, and leave together.
-const INK = { src: './place-flash-ink.png', aspect: 514 / 1200, band: 0.384, left: 6, textLeft: 104, minWidth: 150, margin: 117 };
-
-function buildInk() {
-  const img = document.createElement('img');
-  img.src = INK.src;
-  img.alt = '';
-  img.setAttribute('aria-hidden', 'true');
-  img.style.cssText = 'position:absolute;z-index:1;left:0;top:0;width:0;height:auto;opacity:.88;'
-    + 'pointer-events:none;filter:drop-shadow(0 0 1px #000000b0)';
-  return { img };
-}
+// Text-only place name. It enters from the top-left corner over a soft dark
+// dimmed patch behind the letters (no border, no frame), holds, and fades out.
+const NAME = {
+  left: 14,           // the name sits at the left edge
+  top: 9,             // percent of the viewport height, same line as before
+  padX: 52,           // how far the dimmed patch reaches past the letters
+  padY: 24,
+  fromX: -26,         // entrance offset, from the top-left
+  fromY: -24,
+  inMs: 600,
+  holdUntil: 2080,
+  fadeMs: 480,
+  endMs: 2600,
+};
 
 let shown = null;
 function flash(text) {
@@ -139,40 +137,28 @@ function flash(text) {
   if (shown) { shown.remove(); shown = null; }
   if (!text) return;
 
-  // The host holds the piece at the same place the old label sat, but with no
-  // height of its own: the mask lives on the stage below, whose box is exactly
-  // the artwork, so nothing gets clipped away.
   const label = document.createElement('div');
   label.className = 'motel-place-flash';
   label.dir = 'rtl';
   label.setAttribute('role', 'status');
   label.setAttribute('aria-live', 'polite');
-  label.style.cssText = 'position:fixed;z-index:2147483000;left:0;right:0;top:10%;height:0;'
-    + 'opacity:0;pointer-events:none;color:#efe7df;'
+  label.style.cssText = 'position:fixed;z-index:2147483000;left:' + NAME.left + 'px;top:' + NAME.top + '%;height:0;'
+    + 'pointer-events:none;color:#efe7df;opacity:0;'
     + 'font:700 clamp(15px,3.6vw,19px)/1.2 "Motel Inventory Label",system-ui,sans-serif;letter-spacing:.02em';
 
-  const stage = document.createElement('div');
-  stage.style.cssText = 'position:absolute;left:' + INK.left + 'px;top:0;width:0;height:0;pointer-events:none';
-  // Hide the whole stage from the very first paint. Without this the piece is
-  // laid out unmasked for one frame before the sweep starts, which reads as the
-  // name and ink popping in ahead of the animation.
-  const HIDDEN = 'linear-gradient(to right,rgba(0,0,0,0) 0px,#000 0px)';
-  stage.style.maskImage = HIDDEN;
-  stage.style.webkitMaskImage = HIDDEN;
-
-  const halo = document.createElement('span');
-  halo.style.cssText = 'position:absolute;z-index:0;left:0;top:0;transform:translateY(-50%);'
-    + 'width:120px;height:2.6em;border-radius:50%;'
-    + 'background:radial-gradient(ellipse at center,#000000a8 0%,#00000066 45%,#00000000 78%);filter:blur(6px)';
-
-  const ink = buildInk();
   const word = document.createElement('span');
   word.textContent = text;
-  word.style.cssText = 'position:absolute;z-index:2;left:0;top:0;white-space:nowrap;visibility:hidden;'
-    + 'text-shadow:0 0 2px #000,0 0 5px #000000c4,0 1px 2px #000';
+  word.style.cssText = 'position:relative;z-index:2;display:inline-block;white-space:nowrap;'
+    + 'text-shadow:0 0 2px #000,0 1px 3px #000000c4';
 
-  stage.append(halo, ink.img, word);
-  label.append(stage);
+  // A soft dimmed patch behind the letters: a wide ellipse that fades to
+  // nothing at its edge, so it reads as shadow rather than a plate.
+  const dim = document.createElement('span');
+  dim.style.cssText = 'position:absolute;z-index:1;pointer-events:none;'
+    + 'background:radial-gradient(ellipse at center,rgba(0,0,0,.97) 0%,rgba(0,0,0,.9) 34%,rgba(0,0,0,.62) 58%,rgba(0,0,0,.18) 74%,rgba(0,0,0,0) 88%);'
+    + 'filter:blur(8px)';
+
+  label.append(dim, word);
   host.append(label);
   shown = label;
 
@@ -182,52 +168,30 @@ function flash(text) {
   requestAnimationFrame(() => {
     const box = word.getBoundingClientRect();
     if (!box.width) { finish(); return; }
-    const room = Math.max(0, window.innerWidth - INK.left - 4);
-    // The art keeps the proportion of the approved preview: about three times
-    // the name's width, never below a floor, never narrower than the name needs
-    // and never wider than the screen.
-    const want = Math.max(INK.minWidth, Math.round(box.width + INK.margin));
-    const width = Math.min(want, room);
-    const height = Math.round(width * INK.aspect);
-    const wordH = box.height;
-    const stageTop = Math.round(wordH / 2 - height * INK.band);
+    const w = box.width, h = box.height;
+    // Keep the patch on screen: it starts just inside the left edge rather than
+    // running off it, so the dim reads as a patch around the letters.
+    dim.style.left = (4 - NAME.left) + 'px';
+    dim.style.top = Math.round(h / 2 - (h + NAME.padY * 2) / 2) + 'px';
+    dim.style.width = Math.round(w + NAME.padX * 2) + 'px';
+    dim.style.height = Math.round(h + NAME.padY * 2) + 'px';
 
-    stage.style.top = stageTop + 'px';
-    stage.style.width = width + 'px';
-    stage.style.height = height + 'px';
-    ink.img.style.width = width + 'px';
-    word.style.left = (INK.textLeft - INK.left) + 'px';
-    word.style.top = Math.round(wordH / 2 - stageTop - wordH / 2) + 'px';
-    halo.style.left = Math.round(INK.textLeft - INK.left - 34) + 'px';
-    halo.style.top = Math.round(wordH / 2 - stageTop) + 'px';
-    halo.style.width = Math.round(box.width + 68) + 'px';
-
-    const travel = width + 90;
     const start = performance.now();
+    const easeOut = (k) => 1 - Math.pow(1 - k, 3);
     const paint = (t) => {
-      const k = Math.min(1, Math.max(0, (t - 260) / 1750));
-      const eased = 1 - Math.pow(1 - k, 3);
-      const front = width + 50 - eased * travel;
-      const mask = 'linear-gradient(to right,rgba(0,0,0,0) ' + (front - 14) + 'px,#000 ' + (front + 14) + 'px)';
-      stage.style.maskImage = mask;
-      stage.style.webkitMaskImage = mask;
-      label.style.opacity = t > 2080 ? String(Math.max(0, 1 - (t - 2080) / 480)) : '1';
+      const k = Math.min(1, Math.max(0, t / NAME.inMs));
+      const e = reduce ? 1 : easeOut(k);
+      const x = NAME.fromX * (1 - e);
+      const y = NAME.fromY * (1 - e);
+      label.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)';
+      label.style.opacity = String(t > NAME.holdUntil ? Math.max(0, 1 - (t - NAME.holdUntil) / NAME.fadeMs) : Math.min(1, k * 1.6));
     };
-    // The opening mask goes on first, while the word is still hidden, so the
-    // frame that first shows anything already shows it mid-sweep.
     paint(0);
-    word.style.visibility = 'visible';
-
-    if (reduce) {
-      label.style.opacity = '.9';
-      setTimeout(finish, 2000);
-      return;
-    }
     const tick = () => {
       if (shown !== label) return;
       const t = performance.now() - start;
       paint(t);
-      if (t < 2600) requestAnimationFrame(tick); else finish();
+      if (t < NAME.endMs) requestAnimationFrame(tick); else finish();
     };
     requestAnimationFrame(tick);
   });
@@ -237,8 +201,6 @@ let last = '';
 setInterval(() => {
   if (chapterLoading()) return;
   const place = currentPlace();
-  // A frame mid-transition matches no scene; keep the last place rather than
-  // clearing it, or the label would vanish the instant it appeared.
   if (!place) return;
   const key = place.key + '|' + place.body;
   if (key === last) return;
