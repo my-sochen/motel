@@ -1194,7 +1194,7 @@ async function _r({ data: e, persist: t, method: n, path: r, input: i, sessionKe
       if(Ee(b)) Object.assign(session.chapterPermit,{phase:"launched",expiresAt});
       if (b.kind === "motel-part-3") {
         const g=u();
-        return session.part3Attempt = { id:g, expiresAt }, t(c), a(200, { title: b.title, url: null, kind: b.kind, attemptId: g, packageUrl: "./part3-demo-host-currency-v1.js" });
+        return session.part3Attempt = { id:g, expiresAt }, t(c), a(200, { title: b.title, url: null, kind: b.kind, attemptId: g, packageUrl: "./part3-demo-host-currency-v2.js" });
       }
       if (b.kind === "motel-forest") {
         const g=u(), I=wt(session,h()).slice(-23);
