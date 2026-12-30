@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250">
+<defs><radialGradient id="glow"><stop stop-color="#452222"/><stop offset="1" stop-color="#171213"/></radialGradient><pattern id="h" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#c8bcb2" stroke-opacity=".12"/></pattern></defs>
+<path d="M0 0h600v250H0z" fill="url(#glow)"/>
+<path d="M0 0h196v250H0zM405 0h195v250H405z" fill="url(#h)"/>
+<g fill="none" stroke="#d5ccc1" stroke-width="1.6">
+<path d="M191 222V18h218v204m-208 0V22h198v200m-183-5V33h168v184m-147-11V45h125v161M0 222h600M0 235h185m226 0h189M0 204h191m218 0h191M24 0v204m552-204v204"/>
+<path d="M0 19h191M409 19h191M36 192h146m236 0h145M36 26v163m527-163v163M248 66h104v44H248zm0 58h104v66H248zM257 132h86v50h-86zM257 75h86v26h-86z" opacity=".43"/>
+<path d="M221 223v16h161v-16m-174 17h188v10M369 122h9v24h-9m2-14h-8m10 8v2m-64-27h-18"/>
+<path d="M83 31c3 52-8 92 12 152m10-152c3 47-3 99 12 152m365-153c-8 51 5 98-17 153m34-153c-2 51 4 98-13 153" opacity=".38"/>
+</g>
+<rect x="270" y="80" width="60" height="26" rx="3" fill="#241619" stroke="#e36a59"/>
+<text x="300" y="99" font-family="serif" font-size="17" text-anchor="middle" fill="#e9bcb2" letter-spacing="8">08</text>
+</svg>

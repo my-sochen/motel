@@ -6,6 +6,11 @@
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="referrer" content="no-referrer" />
     <title>The Motel - חדר בריחה</title>
+    <!-- The new engine is opt-in: only an address that asks for it leaves the demo's own chapters,
+         which stay exactly as they are for every other link. -->
+    <script>
+      if (new URLSearchParams(location.search).has('engine')) location.replace('./engine/' + location.search);
+    </script>
     <script type="module" crossorigin src="./index-demo-requests-glow-v1.js"></script>
     <link rel="stylesheet" crossorigin href="./index-demo-requests-handle-v1.css">
   </head>
